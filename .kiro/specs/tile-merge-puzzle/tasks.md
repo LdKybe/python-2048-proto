@@ -62,8 +62,9 @@
   - ページのファイル、ゲームの Python のファイルとその一覧、Pyodide のファイルを、1つのフォルダーに置く。前からあったファイルは消す
   - Pyodide のファイルが足りないときは、足りないファイル名を示して失敗する
   - 一時フォルダーに組み立てて読み返すテストを1つだけマーク `boundary` にする
-  - 完了の条件: 組み立てのテストがすべて通り、コマンドとして動かすと指定したフォルダーにサイトができる
-  - _Boundary: BuildSite_
+  - ライセンスの表示を用意する: 設計の「ライセンスの表示」のとおりに `site/pyodide-license.txt` を書き、5 つのライセンス文を `research.md` の「Pyodide に含まれるソフトウェアのライセンス」と設計に書いた取得元から取得して、手を加えずに `site/licenses/` に置く
+  - 完了の条件: 組み立てのテストがすべて通り、コマンドとして動かすと指定したフォルダーにサイトができる。組み立てたサイトに `pyodide-license.txt` と `licenses/` の 5 つのファイルがあり、そのことを組み立てのテストが確かめる
+  - _Boundary: BuildSite, site/pyodide-license.txt, site/licenses/_
   - _Interfaces: scripts.build_site.build_
   - _Requirements: 5.1, 5.2, 5.3_
 

@@ -1,0 +1,34 @@
+id: 'Q-08'
+interview: 'tile-merge-puzzle'
+title: 'ライセンスの案内へのリンクを画面に置くか'
+status: open            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: ゲームの画面に、ライセンス（ソフトウェアの利用条件）の案内へのリンクを置くかどうかを決めます。
+
+  今の状態:
+  - ブラウザーでPythonを動かすために、Pyodideという公開されているソフトウェアを使います。
+  - ゲームを公開するとPyodideも一緒に配ることになり、Pyodideのソースコードの入手先を遊ぶ人に知らせる必要があります。
+  - 入手先とライセンスを書いた案内のファイルは、どちらを選んでも、公開するサイトに置きます。
+question: |
+  案内のファイルへのリンクを、ゲームの画面に置きますか。
+why: |
+  遊ぶ人が画面から案内を見つけられるかどうかと、画面に出る文字が決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    画面の一番下に、小さく「ライセンス」というリンクを置きます。ゲームに関係のない表示が1つ増えます。
+- id: B
+  recommended: false
+  text: |
+    画面には何も置きません。案内のファイルはありますが、遊ぶ人は見つけられず、知らせたことにならないおそれがあります。
+recommendation: |
+  A。入手先を知らせる条件を確実に満たせて、画面への影響は小さなリンク1つだけです。
+answer:
+  selected: []
+  text: ''
+conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []
