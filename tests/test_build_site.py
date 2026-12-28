@@ -1,6 +1,7 @@
 """公開するサイトの組み立て（build_site.build）。"""
 
 import json
+import re
 
 import pytest
 
@@ -40,6 +41,10 @@ def test_site_holds_page_game_and_pyodide_and_nothing_old(tmp_path):
     assert {path.relative_to(out).as_posix() for path in written} == expected
     assert json.loads((out / "python2048/manifest.json").read_text("utf-8")) == {
         "files": PYTHON_FILES}
+    # ライセンスへのリンクは、ゲームが書き換える #app の外の、後ろにある。
+    after_app = (out / "index.html").read_text("utf-8").partition("</main>")[2]
+    links = re.findall(r'<a href="([^"]*)">([^<]*)</a>', after_app)
+    assert links == [("pyodide-license.txt", "ライセンス")]
     assert (out / "pyodide/pyodide.mjs").read_bytes() == b"pyodide.mjs"
     assert "def move(" in (out / "python2048/rules.py").read_text("utf-8")
 

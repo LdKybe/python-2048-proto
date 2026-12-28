@@ -5,6 +5,8 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   min-height: 100vh;
   padding: 24px 16px;
@@ -167,9 +169,23 @@ button:hover {
   background: #ffffff;
 }
 
-button:focus-visible {
+button:focus-visible,
+.site-footer a:focus-visible {
   outline: 3px solid #5eead4;
   outline-offset: 2px;
+}
+
+/* 画面の一番下: ライセンスへのリンク */
+
+.site-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.site-footer a {
+  color: #94a3b8;
 }
 
 .message {
