@@ -18,3 +18,47 @@ words:
     instead: 有名な（読点を置かずに名詞の直前に付ける）
     why: 読点の前で文が終わったように読める
     allow: []
+  - word: 上の行から、左から順
+    instead: 上の行から順に、同じ行の中では左から順
+    why: 「から」が2つ並び、行の順と列の順の関係が分からない
+    allow: []
+  - word: 約束
+    instead: 取り決め（インターフェース）
+    why: 英語の contract の直訳で、人との約束のように読める
+    allow: []
+  - word: 届く
+    instead: （その場合が）含まれる／起きる
+    why: テストの網羅を表す reach の直訳で、意味が通じにくい
+    allow: []
+  - word: 薄い
+    instead: 少ない
+    why: thin layer の直訳。日本語では「部分が薄い」と言わない
+    allow: []
+  - word: 偽物
+    instead: テスト用の代わりの部品
+    why: fake の直訳で、まがい物の意味に読める
+    allow: []
+  - word: 同じ強さ
+    instead: 受け入れ条件と同じ内容を述べている
+    why: 論理的な強さの意味が説明なしでは伝わらない
+    allow: []
+  - word: 入口
+    instead: テストから呼び出す関数とクラス
+    why: テストが直接呼ぶ関数という意味が、説明なしでは伝わらない
+    allow: []
+  - word: の後ろの
+    instead: から呼ばれる中身
+    why: behind the interface の直訳で、どこまでを修飾するか分からない
+    allow: []
+  - word: 関数の形
+    instead: 関数の引数や戻り値
+    why: 引数と戻り値のことか、書き方のことか分からない
+    allow: []
+  - word: 機械
+    instead: 環境
+    why: machine の直訳で、日本語では機械装置のように読める
+    allow: []
+  - word: 番号だけのタスクの参照（例「3.2 と 4.1 が」）
+    instead: タスク 3.2 と 4.1 で
+    why: 要件の番号と区別できず、番号を主語にするのも不自然
+    allow: []
