@@ -1,6 +1,7 @@
 """公開するサイトの組み立て（build_site.build と、そのコマンド build_site.main）。"""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -126,7 +127,8 @@ def test_command_runs_as_a_process(tmp_path, pyodide):
     out = tmp_path / "_site"
     result = subprocess.run(
         [sys.executable, "scripts/build_site.py", "--pyodide", str(pyodide), "--out", str(out)],
-        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        capture_output=True, text=True, encoding="utf-8",
     )
     assert (result.returncode, result.stderr) == (0, "")
     assert result.stdout == f"{out} に {SITE_FILE_COUNT} 個のファイルを置きました。\n"
