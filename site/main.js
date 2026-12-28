@@ -11,11 +11,40 @@ async function fetchFile(path) {
   return response;
 }
 
+async function fetchWhole(fetchOriginal, resource, options) {
+  const response = await fetchOriginal(resource, options);
+  if (!response.ok) {
+    throw new Error(`${resource}: HTTP ${response.status}`);
+  }
+  return new Response(await response.arrayBuffer(), { headers: response.headers });
+}
+
+// Pyodide は pyodide.asm.wasm の取得に失敗しても知らせず、loadPyodide が終わらなくなる。
+// 読み込みの間だけ fetch を包み、このファイルを最後まで受け取れなければ、失敗として終わらせる。
+async function loadPyodideOrFail(loadPyodide) {
+  const originalFetch = globalThis.fetch;
+  try {
+    return await new Promise((resolve, reject) => {
+      globalThis.fetch = (resource, options) => {
+        if (!String(resource).endsWith(".wasm")) {
+          return originalFetch(resource, options);
+        }
+        const response = fetchWhole(originalFetch, resource, options);
+        response.catch(reject);
+        return response;
+      };
+      loadPyodide({ indexURL: "./pyodide/" }).then(resolve, reject);
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
 async function start() {
   const { loadPyodide } = await import("./pyodide/pyodide.mjs");
   const manifest = await (await fetchFile("python2048/manifest.json")).json();
   const [pyodide, ...sources] = await Promise.all([
-    loadPyodide({ indexURL: "./pyodide/" }),
+    loadPyodideOrFail(loadPyodide),
     ...manifest.files.map(async (name) => (await fetchFile(`python2048/${name}`)).text()),
   ]);
   pyodide.FS.mkdirTree(GAME_DIR);
