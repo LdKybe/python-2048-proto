@@ -36,10 +36,13 @@ class LocalStorageStore:
             pass  # メモリーに覚えた値で続ける
 
 
-def main() -> None:
-    """新しいゲームを始めて #app に描画し、キーとボタンの操作を受け付ける。"""
+def main(rng: random.Random | None = None) -> None:
+    """新しいゲームを始めて #app に描画し、キーとボタンの操作を受け付ける。
+
+    rng は、テストが種を固定するための引数。
+    """
     app = js.document.getElementById("app")
-    game = Game(random.Random(), LocalStorageStore())
+    game = Game(rng or random.Random(), LocalStorageStore())
 
     def show(view: View) -> None:
         app.innerHTML = render(view)

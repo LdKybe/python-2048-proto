@@ -155,7 +155,7 @@
   - _Interfaces: scripts.build_site.main_
   - _Requirements: 5.1_
 
-- [ ] 4.7 ブラウザー接続のテストを作る
+- [x] 4.7 ブラウザー接続のテストを作る
   - `web.main` に、テストが種を固定するための引数 `rng`（省くと `random.Random()`）を加える。ほかの振る舞いは変えない
   - `tests/test_web.py` に、設計の「Test Boundaries」のとおりのページの最小限の代わりを作り、`sys.modules` の `js` と `pyodide.ffi` に入れてから `python2048.web` を読み込み、`web.main` を呼ぶテストを加える。確かめる内容は、設計の「Tests of the browser connection and the Lean check」の `web.main` の項目
   - コードはすでに動くので、テストは最初から通る。そのため、壊したときにテストが失敗することを、変異テストで確かめる
