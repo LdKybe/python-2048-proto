@@ -27,7 +27,7 @@
 - 画面の内容: ゲーム名、盤面、スコア、最高記録、「新しいゲーム」ボタン、「ゲームオーバー」の表示（`src/python2048/screen.py`、`site/style.css`）
 - ブラウザーとの接続: キーとボタンの受け取り、画面の書き換え、localStorage（`src/python2048/web.py`、`site/main.js`、`site/index.html`）
 - 最高記録の保存の形式: localStorage のキー `python2048.best`、10進数の文字列
-- 公開するサイトの組み立てと公開のワークフロー（`scripts/build_site.py`、`.github/workflows/pages.yml`）
+- 公開するサイトの組み立て、Pyodide のライセンスの表示、公開のワークフロー（`scripts/build_site.py`、`site/pyodide-license.txt`、`site/licenses/`、`.github/workflows/pages.yml`）
 - Lean のモデル `TileMerge`（`lean/`）と、その比較テスト
 
 ### Out of Boundary
@@ -101,6 +101,9 @@ graph TB
 - **Decision**: 新しいタイル1枚につき、`rng.randrange(空きマスの数)` で位置を、続けて `rng.random()` で数字（0.1 未満なら 4、それ以外は 2）を決める。空きマスは、上の行から順に、同じ行の中では左から順に数える。
   - **Why**: 比較テストが、置かれたマスから、それが何番目の空きマスか（モデルの `k`）を逆算して、モデルの `step` と照らし合わせられる。テストは種を固定した `random.Random` を渡すだけでよい。
   - **Not chosen**: `random.choice` と `random.choices`（呼び出しの中身が Python の版で変わりうる）。
+- **Decision**: 公開するサイトに、Pyodide とそれに含まれるソフトウェアのライセンスの表示を置く。`site/pyodide-license.txt`（このプロジェクトが書く説明）と、`site/licenses/` の中のライセンス文（元の文書をそのまま写したもの）を、組み立てで `out_dir` に写す。内容は「Data Models」の「ライセンスの表示」。
+  - **Why**: npm の `pyodide@314.0.8` には `LICENSE` のファイルがない（tarball の 14 個のファイルで確認）。MPL-2.0 は、実行できる形で配布するときに、ライセンスと、ソースコードの入手先を知らせることを求める。Pyodide に含まれる CPython 3.14.2 の PSF License は、ライセンスの文書と著作権の表示を残すことを求める。BSD や MIT のライセンスの部品（zstd、Emscripten の実行部分など）は、配布物にその表示を含めることを求める。
+  - **Not chosen**: Pyodide の `LICENSE` を npm から取る（tarball にない）。公開の手順で GitHub から取得する（公開のたびに外部の取得が増え、取得先の変化で失敗しうる）。
 - **Decision**: 最高記録は localStorage のキー `python2048.best` に、10進数の文字列で保存する。値がない、数字でない、負の数のときは 0 とする。localStorage が使えないときは、ページを開いている間だけ覚えておき、エラーは表示しない。
   - **Why**: 一度公開すると、遊ぶ人のブラウザーに残った値を次の版も読む。形式を単純にしておく。
   - **Not chosen**: JSON での保存（今は値が1つだけ）。Cookie（サーバーに送られる）。
@@ -130,7 +133,9 @@ src/python2048/
 site/
 ├── index.html                  # 新規: ページの枠（#app、読み込み中の表示、main.js の読み込み）
 ├── style.css                   # 新規: 独自の配色と配置
-└── main.js                     # 新規: Pyodide を読み込み、python2048 のファイルを置き、web.main() を呼ぶ
+├── main.js                     # 新規: Pyodide を読み込み、python2048 のファイルを置き、web.main() を呼ぶ
+├── pyodide-license.txt         # 新規: Pyodide とそれに含まれるソフトウェアのライセンスの説明（Data Models の「ライセンスの表示」）
+└── licenses/                   # 新規: ライセンス文の写し（元の文書のまま。Data Models の「ライセンスの表示」）
 scripts/
 ├── build_site.py               # 新規: build(out_dir, pyodide_dir) で公開するサイトを組み立てる
 └── lean_check.py               # 新規: Lean の確認（lake build、禁止語、#print axioms）
@@ -388,14 +393,14 @@ class MemoryStore:
 ```python
 PYODIDE_FILES: tuple[str, ...] = (
     "pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm",
-    "python_stdlib.zip", "pyodide-lock.json", "LICENSE",
+    "python_stdlib.zip", "pyodide-lock.json",
 )
 
 def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
     """out_dir に site/ の中身、python2048/*.py と manifest.json、pyodide/ を置き、置いたファイルを返す。"""
 ```
 - Preconditions: `pyodide_dir` に `PYODIDE_FILES` がすべてある。足りないときは `FileNotFoundError`（足りないファイル名を含む）。
-- Postconditions: `out_dir/index.html`、`out_dir/style.css`、`out_dir/main.js`、`out_dir/python2048/{__init__,rules,game,store,screen,web}.py`、`out_dir/python2048/manifest.json`（Python のファイル名の一覧）、`out_dir/pyodide/<PYODIDE_FILES>`。`out_dir` に前からあったファイルは消す。
+- Postconditions: `out_dir/index.html`、`out_dir/style.css`、`out_dir/main.js`、`out_dir/pyodide-license.txt`、`out_dir/licenses/` の 5 つのファイル（`site/` の中身はすべて、同じ配置で写す）、`out_dir/python2048/{__init__,rules,game,store,screen,web}.py`、`out_dir/python2048/manifest.json`（Python のファイル名の一覧）、`out_dir/pyodide/<PYODIDE_FILES>`。`out_dir` に前からあったファイルは消す。
 - コマンド: `python scripts/build_site.py --pyodide <dir> --out <dir>`。
 
 #### Workflow（`.github/workflows/pages.yml`）
@@ -418,6 +423,25 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 
 ### Physical Data Model
 - localStorage: キー `python2048.best`、値は 10進数の文字列（例 `"1200"`）。値がない、または読めないときは 0。
+
+### ライセンスの表示
+- `site/pyodide-license.txt`（このプロジェクトが書く。日本語と英語）に、次を書く。
+  - このサイトの `pyodide/` には、Pyodide 314.0.8 のファイル（`PYODIDE_FILES`）が、手を加えずに入っている。
+  - Pyodide は Mozilla Public License 2.0 で提供されている。ライセンス文: https://www.mozilla.org/MPL/2.0/ と、ソースコードの中の https://github.com/pyodide/pyodide/blob/f37a18559ae11c5f371beb1c9462a13a663fc461/LICENSE
+  - Pyodide 314.0.8 のソースコード: https://github.com/pyodide/pyodide/tree/f37a18559ae11c5f371beb1c9462a13a663fc461（npm の `pyodide@314.0.8` が記録しているコミット）
+  - Pyodide には、次のソフトウェアが含まれている。
+    - CPython 3.14.2（Python Software Foundation License Version 2）: `licenses/python-LICENSE.txt`。CPython に組み込まれたソフトウェア（expat、libffi、libmpdec、mimalloc、zlib など）のライセンス: `licenses/python-incorporated-software.rst`
+    - Zstandard 1.5.7（BSD License）: `licenses/zstd-LICENSE.txt`
+    - Emscripten 5.0.3 の実行部分（MIT License と University of Illinois/NCSA Open Source License）: `licenses/emscripten-LICENSE.txt`
+    - CPython に含まれる HACL*（MIT License。`Doc/license.rst` には載っていない）: `licenses/hacl-LICENSE.txt`
+    - hiwire（Mozilla Public License 2.0、Pyodide のプロジェクトの一部）、XZ Utils 5.2.2 の liblzma と SQLite 3.39.0（パブリックドメイン）、bzip2（配布物に表示を含める条件はない）
+- `site/licenses/` には、次の文書をそのまま写す（取得元。どれも raw.githubusercontent.com から取得できることを確かめた）。
+  - `python-LICENSE.txt`: https://raw.githubusercontent.com/python/cpython/v3.14.2/LICENSE
+  - `python-incorporated-software.rst`: https://raw.githubusercontent.com/python/cpython/v3.14.2/Doc/license.rst
+  - `zstd-LICENSE.txt`: https://raw.githubusercontent.com/python/cpython-source-deps/zstd-1.5.7/LICENSE
+  - `emscripten-LICENSE.txt`: https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/LICENSE
+  - `hacl-LICENSE.txt`: https://raw.githubusercontent.com/python/cpython/v3.14.2/Modules/_hacl/Hacl_Hash_SHA2.c の先頭のコメントにある MIT License の文（1–22 行目。コメントの記号 `/*`、` *`、`*/` を除く）
+- Pyodide の版を変えるときは、この一覧と各文書を確かめ直す（Revalidation Triggers の「Pyodide の版の変更」）。
 
 ### Data Contracts & Integration
 - `python2048/manifest.json`: `{"files": ["__init__.py", "game.py", "rules.py", "screen.py", "store.py", "web.py"]}`（名前の順）。
@@ -471,7 +495,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **4.5** `Game`: `MemoryStore("1200")` で作った `Game` の `best` が 1200。`MemoryStore("abc")`、`MemoryStore("-5")`、`MemoryStore()` では 0（`test_game.py`）。ブラウザーでの保存は Release の手順。
 - **4.6** `render`: どの View（進行中、ゲームオーバーの表示中、閉じた後）の出力にも、押せる「新しいゲーム」ボタン（`data-action="new-game"`、`disabled` なし）がある（`test_screen.py`）。
 - **4.7** `Game.new_game`: 進行中とゲームオーバーの後の両方で、盤面が新しい2枚になり、スコア 0、`best` は変わらない（`test_game.py`）。
-- **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
+- **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 5 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
 
 ### Lean comparison tests
 - `test_lean_compare.py`（mark `boundary`）: 使った種を出力したうえで、種を変えた 100 回のゲームで、ゲームオーバーまでの各 `press` の結果を、モデルの結果と照らし合わせる。キーは種を固定した乱数で選ぶ。

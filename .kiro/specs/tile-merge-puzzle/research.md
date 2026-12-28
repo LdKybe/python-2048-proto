@@ -14,11 +14,21 @@
 - **Context**: 要件 5.1–5.3。GitHub Pages で公開し、ゲームのルールを Python で書きます。
 - **Sources Consulted**: npm レジストリ（registry.npmjs.org の `pyodide`、`@pyscript/core`、`brython`、2026-12-28 に確認）、PyPI の `pyodide-py`、`pyodide-314.0.8.tgz` の中身
 - **Findings**:
-  - Pyodide 314.0.8: ライセンスは MPL-2.0 です。`pyodide-py` の requires_python は `>=3.14` です。tarball には `pyodide.mjs`（約 18 KB）、`pyodide.asm.mjs`（約 1.25 MB）、`pyodide.asm.wasm`（約 9.6 MB）、`python_stdlib.zip`（約 2.5 MB）、`pyodide-lock.json` などが入っています。標準ライブラリだけを使うなら、追加のパッケージは要りません。
+  - Pyodide 314.0.8: ライセンスは MPL-2.0 です。`pyodide-py` の requires_python は `>=3.14` です。tarball には 14 個のファイルがあります: `pyodide.mjs`（約 18 KB）、`pyodide.js`、`pyodide.asm.mjs`（約 1.25 MB）、`pyodide.asm.wasm`（約 9.6 MB）、`python_stdlib.zip`（約 2.5 MB）、`pyodide-lock.json`、`package.json`、`README.md`、型定義（`pyodide.d.ts`、`ffi.d.ts`）、ソースマップ 2 つ、`console.html`、`console-v2.html`。`LICENSE` のファイルはありません（ライセンスは `package.json` の `"license": "MPL-2.0"` だけ）。標準ライブラリだけを使うなら、追加のパッケージは要りません。
   - PyScript（`@pyscript/core` 0.7.31、Apache-2.0）: Pyodide の上に乗る枠組みです。既定では Pyodide を CDN から読み込みます。この規模のゲームでは、Pyodide を直接使う場合より層が1つ増えるだけです。
   - Brython 3.15.1（BSD-3-Clause）: Python を JavaScript に変換して動かします。CPython ではないため、CPython の pytest で確かめた結果が、ブラウザーでの動きと一致する保証が弱くなります。
   - cdn.jsdelivr.net には、この環境から接続できません。registry.npmjs.org には接続できます。
 - **Implications**: Pyodide を採用し、そのファイルを公開するサイトに含めます。CDN に頼らないので、公開後の動作が外部の配信元に左右されません。リポジトリには Pyodide のファイルを入れず、公開の手順の中で npm から取得します。
+
+### Pyodide に含まれるソフトウェアのライセンス
+- **Context**: npm の tarball に `LICENSE` がないため、サイトに置くライセンスの表示を決めます（実装の担当者が見つけた設計の誤りの訂正）。
+- **Sources Consulted**: registry.npmjs.org の `pyodide/314.0.8`（`gitHead` は `f37a18559ae11c5f371beb1c9462a13a663fc461`）、そのコミットの `Makefile.envs`（`PYVERSION ?= 3.14.2`、`PYODIDE_VERSION ?= 314.0.8`）と `cpython/Makefile`、`pyodide-lock.json`（`python: 3.14.2`、`platform: emscripten_5_0_3`）、`pyodide.asm.wasm` の中の文字列、CPython v3.14.2 の `LICENSE` と `Doc/license.rst`。どれも raw.githubusercontent.com から取得しました。github.com のページ、www.mozilla.org、docs.python.org には、この環境から接続できません。
+- **Findings**:
+  - Pyodide の `LICENSE`（MPL-2.0 の全文）は、コミット `f37a18559ae11c5f371beb1c9462a13a663fc461` のソースコードにあります。
+  - Pyodide の CPython のビルドには、libffi、hiwire（MPL-2.0）、XZ Utils 5.2.2 の liblzma、Zstandard 1.5.7、SQLite 3.39.0 が加わります（`cpython/Makefile`）。`pyodide.asm.wasm` には、zlib、bzip2、expat、libmpdec、SQLite、HACL* の文字列があります。
+  - CPython の PSF License は、ライセンスの文書と著作権の表示を残すことを求めます。CPython に組み込まれたソフトウェア（expat、libffi、libmpdec、mimalloc、zlib など）のライセンスは、`Doc/license.rst` にまとまっています。
+  - Zstandard の BSD License、Emscripten の MIT License、CPython に含まれる HACL* の MIT License（`Doc/license.rst` には載っておらず、`Modules/_hacl/` のソースの先頭に書かれている）は、配布物に表示を含めることを求めます。liblzma と SQLite はパブリックドメインです。bzip2 と zlib のライセンスは、実行できる形の配布物に表示を含める条件を持ちません。
+- **Implications**: `site/pyodide-license.txt` に説明を書き、`site/licenses/` に 5 つの文書をそのまま写します（`design.md` の「ライセンスの表示」）。
 
 ### GitHub Pages への公開
 - **Context**: 要件 5.1、5.2。ブリーフの前提: リポジトリの公開範囲は、ユーザーが「公開」に変更します。

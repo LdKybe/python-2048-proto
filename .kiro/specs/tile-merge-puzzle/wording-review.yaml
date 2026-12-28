@@ -7,6 +7,6 @@ qa/Q-06.yaml: { hash: 0563468c9a68fd28992280e163d9bf13c9baac08, reviews: 2, by: 
 brief.md: { hash: 91853e0cb1d7b121fe034ed3c4f6463ae598f5cd, reviews: 2, by: reader }
 requirements.md: { hash: a9c8cbb5ba52002934a7e5624f053b989f124d8b, reviews: 2, by: reader }
 qa/Q-07.yaml: { hash: 1a51dfb83655cc94af909c6a75c409921552a288, reviews: 2, by: reader }
-design.md: { hash: 5dc2873fd9d42ef3ae99628c7b1bc365e3f3092f, reviews: 2, by: reader }
-research.md: { hash: c3b60f80a2fb659a3eae3a1c4b8f011895200469, reviews: 2, by: reader }
+design.md: { hash: 818c3f7afc55f1fe86a5aa78643ef53e8c868009, reviews: 2, by: reader }
+research.md: { hash: 544f56f6597da1025c1460167ccab15b9088983d, reviews: 2, by: reader }
 tasks.md: { hash: 8c1d217c59d109d5102dc934abd8894d17a760a6, reviews: 2, by: reader }
