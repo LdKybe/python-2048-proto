@@ -21,7 +21,7 @@ answer:
   text: '2048にしてください。そもそもMITライセンスです。'
 conclusion: 'ゲームの名前は「2048」にします。'
 affects: 'brief: Scope, requirements 1.1'            # what the decision changed: 'requirements 2.1', 'design: Data model'
-changed_by: 'Q-07'         # the number of a later question that replaced this decision
+changed_by: ''         # the number of a later question that replaced this decision
 history:
 - at: '2026-12-28T02:33:59.723Z'
   selected: []
