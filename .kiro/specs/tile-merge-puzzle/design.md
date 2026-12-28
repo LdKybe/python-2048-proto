@@ -121,7 +121,7 @@ graph TB
 ### Directory Structure
 ```
 pyproject.toml                  # 新規: pytest の設定（pythonpath = src と .、マーク boundary）。依存関係は pytest だけ
-.gitignore                      # 新規: _site/、package/、Pyodide の tarball（*.tgz）、__pycache__/ を除く
+.gitignore                      # 新規: _site/、package/、Pyodide の tarball（*.tgz）、__pycache__/、.pytest_cache/ を除く
 README.md                       # 新規: 遊び方、手元での動かし方、テストと Lean の実行
 src/python2048/
 ├── __init__.py                 # 新規: 空
@@ -380,6 +380,7 @@ class MemoryStore:
 - `site/index.html` は、`<main id="app">` の後ろ（`#app` の外）に `<footer class="site-footer"><a href="pyodide-license.txt">ライセンス</a></footer>` を置く（5.4）。`web.py` と `main.js` が書き換えるのは `#app` の中だけなので、リンクは読み込み中も、読み込みに失敗したときも、ゲーム中も残る。
 - `LocalStorageStore`: `read` は `localStorage.getItem("python2048.best")`、`write` は `setItem("python2048.best", text)`。どちらも例外のときは、メモリーに覚えた文字列を使う。
 - `site/main.js`: `#app` に「読み込み中…」を出したまま、`loadPyodide({ indexURL: "./pyodide/" })` を呼ぶ。`python2048/manifest.json` にあるファイルを取得して Pyodide のファイルシステムの `/home/pyodide/python2048/` に書き、`pyodide.pyimport("python2048.web").main()` を呼ぶ。失敗したら「読み込めませんでした。ページを開き直してください。」と出す。
+  - Pyodide は `pyodide.asm.wasm` を取得できなかったときに失敗を知らせず、`loadPyodide` が終わらない。そのため `loadPyodide` の間だけ `fetch` を包み、`.wasm` の取得で、HTTP の失敗、受け取りの失敗、`WebAssembly.validate` が偽のどれかなら、読み込みを失敗として終わらせる。`loadPyodide` が終わったら、元の `fetch` に戻す。
 
 ### 公開
 
@@ -402,13 +403,13 @@ PYODIDE_FILES: tuple[str, ...] = (
 def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
     """out_dir に site/ の中身、python2048/*.py と manifest.json、pyodide/ を置き、置いたファイルを返す。"""
 ```
-- Preconditions: `pyodide_dir` に `PYODIDE_FILES` がすべてある。足りないときは `FileNotFoundError`（足りないファイル名を含む）。
-- Postconditions: `out_dir/index.html`、`out_dir/style.css`、`out_dir/main.js`、`out_dir/pyodide-license.txt`、`out_dir/licenses/` の 5 つのファイル（`site/` の中身はすべて、同じ配置で写す）、`out_dir/python2048/{__init__,rules,game,store,screen,web}.py`、`out_dir/python2048/manifest.json`（Python のファイル名の一覧）、`out_dir/pyodide/<PYODIDE_FILES>`。`out_dir` に前からあったファイルは消す。
+- Preconditions: `out_dir` が、サイトの材料のフォルダー（`site/`、`src/python2048/`、`pyodide_dir`）のどれも含まない。含むときは、何も消さずに `ValueError`（`out_dir` の中の古いファイルを消すと、材料も消えるため）。`pyodide_dir` に `PYODIDE_FILES` がすべてある。足りないときは `FileNotFoundError`（足りないファイル名を含む）。
+- Postconditions: `out_dir/index.html`、`out_dir/style.css`、`out_dir/main.js`、`out_dir/pyodide-license.txt`、`out_dir/licenses/` の 6 つのファイル（`site/` の中身はすべて、同じ配置で写す）、`out_dir/python2048/{__init__,rules,game,store,screen,web}.py`、`out_dir/python2048/manifest.json`（Python のファイル名の一覧）、`out_dir/pyodide/<PYODIDE_FILES>`。`out_dir` に前からあったファイルは消す。
 - コマンド: `python scripts/build_site.py --pyodide <dir> --out <dir>`。
 
 #### Workflow（`.github/workflows/pages.yml`）
 - Trigger: `main` への push と、手動の実行（`workflow_dispatch`）。
-- 手順: checkout → Python 3.14 → `pip install pytest` → `pytest --ignore=tests/test_lean_compare.py` → `npm pack pyodide@314.0.8` を展開 → `python scripts/build_site.py --pyodide package --out _site` → `actions/configure-pages` → `actions/upload-pages-artifact`（`_site`）→ `actions/deploy-pages`。
+- 手順: checkout → Python 3.14 → `pip install "pytest>=9,<10"` → `pytest --ignore=tests/test_lean_compare.py` → `npm pack pyodide@314.0.8` を展開 → `python scripts/build_site.py --pyodide package --out _site` → `actions/configure-pages` → `actions/upload-pages-artifact`（`_site`）→ `actions/deploy-pages`。
 - 権限: `pages: write`、`id-token: write`、`contents: read`。同時に1つだけ動かす（`concurrency: pages`）。
 - 比較テストは Lean が要るため、ワークフローでは動かさない。
 
@@ -457,7 +458,8 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - 矢印以外のキー: 何もしない。
 - ゲームオーバーの後の矢印キー: 何もしない。
 - localStorage が使えない、値が読めない: 0 または覚えている値で続ける。エラーは表示しない。
-- Pyodide やゲームのファイルの読み込みに失敗: 「読み込めませんでした。ページを開き直してください。」と表示する。
+- Pyodide やゲームのファイルの読み込みに失敗（`pyodide.asm.wasm` を取得できないときを含む。「Web（summary）」）: 「読み込めませんでした。ページを開き直してください。」と表示する。
+- 組み立ての出力先が、サイトの材料のフォルダーを含む: 何も消さずに `ValueError`。
 - `rules` に長さ 16 でない盤面や負の値: `ValueError`（プログラムの誤り）。
 
 ### Monitoring
@@ -500,7 +502,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **4.5** `Game`: `MemoryStore("1200")` で作った `Game` の `best` が 1200。`MemoryStore("abc")`、`MemoryStore("-5")`、`MemoryStore()` では 0（`test_game.py`）。ブラウザーでの保存は Release の手順。
 - **4.6** `render`: どの View（進行中、ゲームオーバーの表示中、閉じた後）の出力にも、押せる「新しいゲーム」ボタン（`data-action="new-game"`、`disabled` なし）がある（`test_screen.py`）。
 - **4.7** `Game.new_game`: 進行中とゲームオーバーの後の両方で、盤面が新しい2枚になり、スコア 0、`best` は変わらない（`test_game.py`）。
-- **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 5 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
+- **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 6 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`、出力先がサイトの材料のフォルダーを含むと `ValueError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
 - **5.4** `build`: 組み立てた `index.html` で、`<main id="app">` の終わりより後ろに、`href="pyodide-license.txt"` で文字が「ライセンス」のリンクがあり、そのリンク先のファイルが出力にある（`test_build_site.py`）。画面の一番下に小さく出ることは Release の手順で確かめる。
 
 ### Lean comparison tests
