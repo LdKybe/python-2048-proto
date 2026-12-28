@@ -1,4 +1,4 @@
-# QA index: 
+# QA index: tile-merge-puzzle
 
 <!-- Made by sdd_qa.py from the question files. Do not edit: change the question's file and run it again. -->
 
