@@ -52,10 +52,11 @@ _Baseline: game-2048 new_
 **Objective:** As a 遊ぶ人, I want 動かせるタイルがある間は続けて遊べること, so that 2048より大きい数字のタイルも作れる
 
 #### Acceptance Criteria
-1. When 空いているマスがなくなり、上下左右に隣り合う同じ数字のタイルもなくなったとき, the python2048 shall ゲームオーバーにする (brief)
+1. When 空いているマスがなくなり、上下左右に隣り合う同じ数字のタイルもなくなったとき, the python2048 shall ゲームオーバーにして、盤面に重ねて「ゲームオーバー」と表示する (brief, Q-07)
 2. While 空いているマス、または上下左右に隣り合う同じ数字のタイルがある間, the python2048 shall ゲームオーバーにせずにゲームを続ける (brief)
 3. When 2048のタイルができたとき, the python2048 shall 達成したことを知らせる表示をせずに、そのままゲームを続ける (Q-03)
 4. The python2048 shall 2048のタイルを作ることがゲームの目的であるという説明を画面に表示しない (Q-03)
+5. When 遊ぶ人が「ゲームオーバー」の表示を閉じたとき, the python2048 shall その表示を消して、ゲームオーバーになったときの盤面を見られるようにする (Q-07)
 
 ### Requirement 4: スコア、最高記録、新しいゲーム
 _Baseline: game-2048 new_
