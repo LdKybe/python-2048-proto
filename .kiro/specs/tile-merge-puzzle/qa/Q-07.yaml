@@ -1,7 +1,7 @@
 id: 'Q-07'
 interview: 'tile-merge-puzzle'
 title: 'ゲームオーバーになったことを画面で知らせるか'
-status: open            # open | answered | settled | withdrawn
+status: settled            # open | answered | settled | withdrawn
 select: single          # single | multiple | open (then choices: [])
 background: |
   決めたいこと: ゲームオーバーになったときに、そのことを画面に表示するかどうかを決めます。
@@ -26,9 +26,9 @@ choices:
 recommendation: |
   A。何も表示しないと、ゲームが終わったのか、押した方向にタイルが動かせなかっただけなのか分かりません。
 answer:
-  selected: []
-  text: ''
-conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
-affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+  selected: [A]
+  text: 'Aだが、ダイアログを消せるようにしてほしい。'
+conclusion: 'ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'requirements 3.1'            # what the decision changed: 'requirements 2.1', 'design: Data model'
 changed_by: ''         # the number of a later question that replaced this decision
 history: []
