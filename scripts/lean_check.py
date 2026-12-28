@@ -42,7 +42,7 @@ def forbidden_words(model_dir: Path) -> list[str]:
 
 def conditions(model_dir: Path) -> list[str]:
     text = (model_dir / "Statements.lean").read_text(encoding="utf-8")
-    return re.findall(r"^def (\w+) : Prop :=", text, re.MULTILINE)
+    return re.findall(r"^def\s+(\w+)\s*:\s*Prop\s*:=", text, re.MULTILINE)
 
 
 def print_axioms(lake: str, names: list[str]) -> subprocess.CompletedProcess[str]:
