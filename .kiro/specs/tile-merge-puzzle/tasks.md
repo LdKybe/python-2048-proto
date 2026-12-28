@@ -97,7 +97,7 @@
   - _Interfaces: python2048.game.Game_
   - _Requirements: 1.3, 3.1, 3.2, 3.3, 3.5, 4.3, 4.4, 4.5, 4.7_
 
-- [x] 4. Integration: ブラウザーとの接続と公開
+- [ ] 4. Integration: ブラウザーとの接続と公開
 - [x] 4.1 ブラウザーでゲームを動かす
   - ページの枠、Pyodide を読み込んでゲームのファイルを置くスクリプト、キーとボタンをゲームに渡して画面を書き換える接続、localStorage を使う保存先を作る
   - 読み込みの間は「読み込み中…」、失敗したら「読み込めませんでした。ページを開き直してください。」と表示する
@@ -122,6 +122,28 @@
   - 完了の条件: ワークフローの手順を手元で同じ順に動かすと（テスト、`npm pack pyodide@314.0.8`、組み立て）、公開するフォルダーができる。README に、ここに挙げた5つの内容（遊び方、組み立てと起動、テスト、Lean の確認、公開に要る設定）がそろい、書かれたコマンドが手元で動く
   - _Boundary: Workflow, README.md_
   - _Requirements: 5.1, 5.2_
+
+- [ ] 4.3 画面の一番下にライセンスへのリンクを置く
+  - ページの枠の `#app` の外、一番下に、`pyodide-license.txt` への「ライセンス」という小さなリンクを置き、設計の「見た目」のとおりにスタイルを付ける。ゲームの描画と、読み込みの失敗の表示が書き換えるのは `#app` の中だけなので、リンクは残る
+  - 組み立てのテストに、組み立てた `index.html` で `#app` の後ろにこのリンクがあり、リンク先のファイルが出力にあることを確かめるテストを、先に書いて失敗させてから加える
+  - 完了の条件: そのテストを含む、すべてのテストが通る。ブラウザーが使える環境では、組み立てたサイトを開くと、画面の一番下に「ライセンス」が小さく出て、押すとライセンスの案内が開く
+  - _Boundary: site/index.html, site/style.css, tests/test_build_site.py_
+  - _Interfaces: scripts.build_site.build_
+  - _Requirements: 5.4_
+
+- [ ] 4.4 musl libc のライセンス文を加える
+  - 設計の「ライセンスの表示」の取得元から musl libc の `COPYRIGHT` を取得し、手を加えずに `site/licenses/musl-COPYRIGHT.txt` に置く。`site/pyodide-license.txt` の日本語と英語のソフトウェアの一覧に、musl libc とこのファイルを加える
+  - 組み立てのテストで確かめるライセンスのファイルに、このファイルを加える
+  - 完了の条件: 組み立てたサイトの `licenses/` に、設計に挙げた6つのファイルがあり、そのことを組み立てのテストが確かめ、すべてのテストが通る。`musl-COPYRIGHT.txt` が取得元のファイルと同じ内容である
+  - _Boundary: site/licenses/, site/pyodide-license.txt, tests/test_build_site.py_
+  - _Interfaces: scripts.build_site.build_
+  - _Requirements: 5.1_
+
+- [ ] 4.5 修飾キーを押したままの矢印キーでは何もしない
+  - ブラウザー接続の `keydown` で、Alt、Ctrl、Meta のどれかが押されているときは、ゲームに渡さず、ページの既定の動作も止めない（設計の「Web（summary）」）
+  - 完了の条件: タスク 4.1 と同じ Node.js の Pyodide の確認で、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれず、修飾キーのない矢印キーでは、これまでどおり盤面が書き換わり `preventDefault` が呼ばれる。すべてのテストが通る
+  - _Boundary: Web (src/python2048/web.py)_
+  - _Requirements: 2.1_
 
 - [x] 5. Validation: モデルとの比較
   - _Reviewed: 90c7e79_

@@ -4,10 +4,10 @@ qa/Q-04.yaml: { hash: 01a23efd8582253f5a0e8f5257e21ccd368dfd9d, reviews: 2, by: 
 qa/Q-05.yaml: { hash: faff92407d8c9dc2e1a6508ef8807bfb6f803fcf, reviews: 2, by: reader }
 qa/Q-01.yaml: { hash: d77a591201963e821bafdd4e61bc76183f0cdcc3, reviews: 2, by: reader }
 qa/Q-06.yaml: { hash: 0563468c9a68fd28992280e163d9bf13c9baac08, reviews: 2, by: reader }
-brief.md: { hash: 91853e0cb1d7b121fe034ed3c4f6463ae598f5cd, reviews: 2, by: reader }
-requirements.md: { hash: a9c8cbb5ba52002934a7e5624f053b989f124d8b, reviews: 2, by: reader }
+brief.md: { hash: d6a9b109c72020a76dbfa54e04388460681191cf, reviews: 2, by: reader }
+requirements.md: { hash: d88ed262dab00698d7facf84f725b8f8183c3e6d, reviews: 2, by: reader }
 qa/Q-07.yaml: { hash: 1a51dfb83655cc94af909c6a75c409921552a288, reviews: 2, by: reader }
-design.md: { hash: 818c3f7afc55f1fe86a5aa78643ef53e8c868009, reviews: 2, by: reader }
-research.md: { hash: 544f56f6597da1025c1460167ccab15b9088983d, reviews: 2, by: reader }
-tasks.md: { hash: b12e092015ce14d6041d8815490ff8cc05baeb73, reviews: 2, by: reader }
+design.md: { hash: ae8126a9f07a11b2726fbac5190500d443c2cf0d, reviews: 2, by: reader }
+research.md: { hash: 96a27b551037cc6ed24615fa8991e378e3c721a3, reviews: 2, by: reader }
+tasks.md: { hash: dcbd5f4f86fce3235018e34fc70d816259e57505, reviews: 2, by: reader }
 qa/Q-08.yaml: { hash: 20746ba72e0ed5a01af82431a0413971ad2710e7, reviews: 2, by: reader }
