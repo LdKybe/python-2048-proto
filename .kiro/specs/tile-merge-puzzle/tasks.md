@@ -97,7 +97,7 @@
   - _Interfaces: python2048.game.Game_
   - _Requirements: 1.3, 3.1, 3.2, 3.3, 3.5, 4.3, 4.4, 4.5, 4.7_
 
-- [x] 4. Integration: ブラウザーとの接続と公開
+- [ ] 4. Integration: ブラウザーとの接続と公開
   - _Reviewed: 65d3847_
 - [x] 4.1 ブラウザーでゲームを動かす
   - ページの枠、Pyodide を読み込んでゲームのファイルを置くスクリプト、キーとボタンをゲームに渡して画面を書き換える接続、localStorage を使う保存先を作る
@@ -145,6 +145,15 @@
   - 完了の条件: タスク 4.1 と同じ Node.js の Pyodide の確認で、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれず、修飾キーのない矢印キーでは、これまでどおり盤面が書き換わり `preventDefault` が呼ばれる。すべてのテストが通る
   - _Boundary: Web (src/python2048/web.py)_
   - _Requirements: 2.1_
+
+- [ ] 4.6 組み立てのコマンドのテストを作る
+  - `tests/test_build_site.py` に、`sys.argv` を差し替えて同じプロセスで `scripts.build_site.main` を呼ぶテストを加える。正しい引数では、`--out` のフォルダーにサイトができ、標準出力に置いたファイルの数を含む文が出る。`--pyodide` と `--out` のそれぞれがないときは、`SystemExit`（コード 2）になり、標準エラーに足りない引数の名前が出て、出力先に何も書かれない
+  - コマンドをプロセスとして起動するテストを1つ（mark `boundary`）加え、終了コード 0 と標準出力の文を確かめる
+  - コードは変えない。`main` はすでに動くので、テストは最初から通る。そのため、`main` を壊すとテストが失敗することを、変異テストで確かめる
+  - 完了の条件: すべてのテストが通る。プラグインの `scripts/sdd_mutate.py` を、`--tests "python -m pytest --ignore=tests/test_lean_compare.py"` と `scripts/build_site.py` で動かすと、`main` と、それを呼ぶ `if __name__ == "__main__":` の部分の壊し方が、すべて気づかれる。気づかれずに残るのは、振る舞いを変えない型の注記（`tuple[str, ...]`）の壊し方だけである
+  - _Boundary: tests/test_build_site.py_
+  - _Interfaces: scripts.build_site.main_
+  - _Requirements: 5.1_
 
 - [x] 5. Validation: モデルとの比較
   - _Reviewed: 90c7e79_

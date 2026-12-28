@@ -475,6 +475,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | `python2048.game.Game` | 「Components and Interfaces」の Game（`__init__(rng, store)`、`press`、`new_game`、`close_game_over`、`view` が `View` を返す） | New | どのメソッドも `View(cells=(-1,)*16, score=-1, best=-1, game_over=False, game_over_shown=False)` を返す | `python2048.rules.move` | 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7 |
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
 | `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3, 5.4 |
+| `scripts.build_site.main` | 組み立てのコマンドが引数を渡す関数（`main() -> None`）。`sys.argv` の `--pyodide <dir>` と `--out <dir>`（どちらも必須）を読み、`build(out, pyodide)` を呼んで、標準出力に `<out> に <置いたファイルの数> 個のファイルを置きました。` を出す。どちらかの引数がないときは、足りない引数の名前を標準エラーに出して `SystemExit`（コード 2）になり、何も書かない | Existing | — | `scripts.build_site.build` | 5.1 |
 
 - `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest から直接呼び出す対象にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
@@ -484,6 +485,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 |----------|------------|------|--------------|
 | Starting a process（`tests/lean_oracle.py` の `Oracle` が `tilemerge-oracle` を起動） | 比較テスト `tests/test_lean_compare.py`（mark `boundary`）。モデルとの比較には実物が要る | なし（ほかのテストはモデルを使わない） | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 4.2 |
 | Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す | なし（ほかのテストは build を呼ばない） | 5.1, 5.2, 5.3 |
+| Starting a process（組み立てのコマンド `python scripts/build_site.py` をプロセスとして起動する。公開のワークフローがこうして動かす） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーを引数にしてコマンドを起動し、終了コード 0 と標準出力の文を確かめる | ほかのテストは、`sys.argv` を差し替えて、同じプロセスで `main` を呼ぶ | 5.1 |
 | Writing a file（最高記録の保存。`Game` の引数 `store: BestScoreStore`。ブラウザーでは localStorage） | none: localStorage はブラウザーの中にしかない。Release の手順で、ページを開き直して確かめる | `python2048.store.MemoryStore` | 4.3, 4.4, 4.5 |
 
 ### What verifies each criterion
@@ -503,6 +505,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **4.6** `render`: どの View（進行中、ゲームオーバーの表示中、閉じた後）の出力にも、押せる「新しいゲーム」ボタン（`data-action="new-game"`、`disabled` なし）がある（`test_screen.py`）。
 - **4.7** `Game.new_game`: 進行中とゲームオーバーの後の両方で、盤面が新しい2枚になり、スコア 0、`best` は変わらない（`test_game.py`）。
 - **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 6 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`、出力先がサイトの材料のフォルダーを含むと `ValueError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
+- **5.1** `main`: `--pyodide` と `--out` を渡すと、`--out` のフォルダーにサイトができ、標準出力に、置いたファイルの数を含む `<out> に <数> 個のファイルを置きました。` が出る。`--pyodide` と `--out` のそれぞれがないとき、`SystemExit`（コード 2）になり、標準エラーに足りない引数の名前が出て、出力先に何も書かれない。コマンドとして起動しても同じ文が出て、終了コードが 0（`test_build_site.py`、1つは mark `boundary`）。
 - **5.4** `build`: 組み立てた `index.html` で、`<main id="app">` の終わりより後ろに、`href="pyodide-license.txt"` で文字が「ライセンス」のリンクがあり、そのリンク先のファイルが出力にある（`test_build_site.py`）。画面の一番下に小さく出ることは Release の手順で確かめる。
 
 ### Lean comparison tests
