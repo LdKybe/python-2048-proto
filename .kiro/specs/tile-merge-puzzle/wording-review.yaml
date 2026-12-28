@@ -9,4 +9,4 @@ requirements.md: { hash: a9c8cbb5ba52002934a7e5624f053b989f124d8b, reviews: 2, b
 qa/Q-07.yaml: { hash: 1a51dfb83655cc94af909c6a75c409921552a288, reviews: 2, by: reader }
 design.md: { hash: 818c3f7afc55f1fe86a5aa78643ef53e8c868009, reviews: 2, by: reader }
 research.md: { hash: 544f56f6597da1025c1460167ccab15b9088983d, reviews: 2, by: reader }
-tasks.md: { hash: 8c1d217c59d109d5102dc934abd8894d17a760a6, reviews: 2, by: reader }
+tasks.md: { hash: b12e092015ce14d6041d8815490ff8cc05baeb73, reviews: 2, by: reader }
