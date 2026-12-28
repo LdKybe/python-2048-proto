@@ -11,4 +11,4 @@
 | Q-05 | settled | スコアの表示、スコアの最高記録の保存と表示、「新しいゲーム」ボタンを追加します。続きからの再開は追加しません。 | brief: Scope, requirements 1.2, 4.1-4.7, Boundary Context |
 | Q-06 | settled | GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。 | brief: Scope, requirements 5.1, 5.2, Boundary Context |
 | Q-07 | settled | ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。 | brief: Scope, requirements 3.1, 3.5 |
-| Q-08 | open | ライセンスの案内へのリンクを画面に置くか |  |
+| Q-08 | settled | 画面の一番下に、ライセンスの案内のファイルへの「ライセンス」という小さなリンクを置きます。 | brief: Scope, requirements 5.4, design |

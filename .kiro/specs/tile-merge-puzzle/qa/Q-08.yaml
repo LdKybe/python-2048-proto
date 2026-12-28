@@ -1,7 +1,7 @@
 id: 'Q-08'
 interview: 'tile-merge-puzzle'
 title: 'ライセンスの案内へのリンクを画面に置くか'
-status: open            # open | answered | settled | withdrawn
+status: settled            # open | answered | settled | withdrawn
 select: single          # single | multiple | open (then choices: [])
 background: |
   決めたいこと: ゲームの画面に、ライセンス（ソフトウェアの利用条件）の案内へのリンクを置くかどうかを決めます。
@@ -26,9 +26,9 @@ choices:
 recommendation: |
   A。入手先を知らせる条件を確実に満たせて、画面への影響は小さなリンク1つだけです。
 answer:
-  selected: []
+  selected: [A]
   text: ''
-conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
-affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+conclusion: '画面の一番下に、ライセンスの案内のファイルへの「ライセンス」という小さなリンクを置きます。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 5.4, design'            # what the decision changed: 'requirements 2.1', 'design: Data model'
 changed_by: ''         # the number of a later question that replaced this decision
 history: []
