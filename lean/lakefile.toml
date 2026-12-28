@@ -1,0 +1,11 @@
+name = "models"
+version = "0.1.0"
+defaultTargets = ["Models", "tilemerge-oracle"]
+
+[[lean_lib]]
+name = "Models"
+globs = ["Models.TileMerge.Defs", "Models.TileMerge.Statements", "Models.TileMerge.Proofs"]
+
+[[lean_exe]]
+name = "tilemerge-oracle"
+root = "Models.TileMerge.Oracle"
