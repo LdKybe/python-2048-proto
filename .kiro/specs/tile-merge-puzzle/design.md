@@ -484,7 +484,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | Boundary | Real check | Fake | Requirements |
 |----------|------------|------|--------------|
 | Starting a process（`tests/lean_oracle.py` の `Oracle` が `tilemerge-oracle` を起動） | 比較テスト `tests/test_lean_compare.py`（mark `boundary`）。モデルとの比較には実物が要る | なし（ほかのテストはモデルを使わない） | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 4.2 |
-| Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す | なし（ほかのテストは build を呼ばない） | 5.1, 5.2, 5.3 |
+| Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の2つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す。`build` を直接呼ぶものと、`main` を同じプロセスで呼ぶもの（`main` は `build` を通して実際に書くので、偽物に置き換えられない） | なし（ほかの `build` と `main` のテストは、何かを書く前に失敗する場合だけを確かめる） | 5.1, 5.2, 5.3 |
 | Starting a process（組み立てのコマンド `python scripts/build_site.py` をプロセスとして起動する。公開のワークフローがこうして動かす） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーを引数にしてコマンドを起動し、終了コード 0 と標準出力の文を確かめる | ほかのテストは、`sys.argv` を差し替えて、同じプロセスで `main` を呼ぶ | 5.1 |
 | Writing a file（最高記録の保存。`Game` の引数 `store: BestScoreStore`。ブラウザーでは localStorage） | none: localStorage はブラウザーの中にしかない。Release の手順で、ページを開き直して確かめる | `python2048.store.MemoryStore` | 4.3, 4.4, 4.5 |
 
@@ -505,7 +505,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **4.6** `render`: どの View（進行中、ゲームオーバーの表示中、閉じた後）の出力にも、押せる「新しいゲーム」ボタン（`data-action="new-game"`、`disabled` なし）がある（`test_screen.py`）。
 - **4.7** `Game.new_game`: 進行中とゲームオーバーの後の両方で、盤面が新しい2枚になり、スコア 0、`best` は変わらない（`test_game.py`）。
 - **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 6 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`、出力先がサイトの材料のフォルダーを含むと `ValueError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
-- **5.1** `main`: `--pyodide` と `--out` を渡すと、`--out` のフォルダーにサイトができ、標準出力に、置いたファイルの数を含む `<out> に <数> 個のファイルを置きました。` が出る。`--pyodide` と `--out` のそれぞれがないとき、`SystemExit`（コード 2）になり、標準エラーに足りない引数の名前が出て、出力先に何も書かれない。コマンドとして起動しても同じ文が出て、終了コードが 0（`test_build_site.py`、1つは mark `boundary`）。
+- **5.1** `main`: `--pyodide` と `--out` を渡すと、`--out` のフォルダーにサイトができ、標準出力に、置いたファイルの数を含む `<out> に <数> 個のファイルを置きました。` が出る。`--pyodide` と `--out` のそれぞれがないとき、`SystemExit`（コード 2）になり、標準エラーに足りない引数の名前が出て、出力先に何も書かれない。コマンドとして起動しても同じ文が出て、終了コードが 0（`test_build_site.py`。実際にサイトを書く2つ、同じプロセスで呼ぶものとコマンドとして起動するものは mark `boundary`）。
 - **5.4** `build`: 組み立てた `index.html` で、`<main id="app">` の終わりより後ろに、`href="pyodide-license.txt"` で文字が「ライセンス」のリンクがあり、そのリンク先のファイルが出力にある（`test_build_site.py`）。画面の一番下に小さく出ることは Release の手順で確かめる。
 
 ### Lean comparison tests
