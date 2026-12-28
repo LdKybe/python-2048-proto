@@ -147,6 +147,8 @@ tests/
 ├── test_game.py                # 新規: Game を通したルール、スコア、最高記録、ゲームオーバー
 ├── test_screen.py              # 新規: render の内容
 ├── test_build_site.py          # 新規: build の出力（boundary）
+├── test_web.py                 # 新規: web.main を、ページの最小限の代わり（`js` と `pyodide.ffi`）で動かす
+├── test_lean_check.py          # 新規: lean_check.main を、テストの `run` と一時フォルダーのモデルで動かす
 └── test_lean_compare.py        # 新規: Game とモデルの比較（boundary）
 lean/                           # 作成済み: Lean のモデル TileMerge（Defs、Statements、Proofs、Oracle、README）
 ```
@@ -374,7 +376,7 @@ class MemoryStore:
 - 元のゲームのスタイルシートは使わない。
 
 #### Web（summary）
-- `web.main()`: `Game(random.Random(), LocalStorageStore())` を作り、`#app` に `render(game.view())` を入れる。
+- `web.main(rng: random.Random | None = None)`: `Game(rng or random.Random(), LocalStorageStore())` を作り、`#app` に `render(game.view())` を入れる。`site/main.js` は引数なしで呼ぶ。`rng` は、テストが種を固定するためだけの引数（コードの小さな変更。タスク 4.7）。
   - `keydown`: Alt、Ctrl、Meta のどれかが押されているとき（`altKey`、`ctrlKey`、`metaKey` のどれかが真）は何もしない（`press` も `preventDefault` も呼ばない）。ブラウザーの戻る・進む（Alt+←、Alt+→）などのショートカットを妨げないため。それ以外で `ARROW_KEYS` のキーなら、ページのスクロールを止めて（`preventDefault`）`press` を呼び、画面を書き換える。
   - `#app` の `click`: 押された要素の `data-action` が `new-game` なら `new_game`、`close` なら `close_game_over` を呼び、画面を書き換える。
 - `site/index.html` は、`<main id="app">` の後ろ（`#app` の外）に `<footer class="site-footer"><a href="pyodide-license.txt">ライセンス</a></footer>` を置く（5.4）。`web.py` と `main.js` が書き換えるのは `#app` の中だけなので、リンクは読み込み中も、読み込みに失敗したときも、ゲーム中も残る。
@@ -418,6 +420,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 #### Oracle と LeanCheck（summary）
 - `tests/lean_oracle.py`: `Oracle` クラス。`lean/.lake/build/bin/tilemerge-oracle` を1つ起動し、1行ずつ問い合わせる（`move`、`step`、`over`、`lean/Models/TileMerge/README.md` の形式）。実行ファイルがないときは、テストを失敗させる（飛ばさない）。
 - `scripts/lean_check.py`: `lean/` で `lake build` を動かし、`Defs.lean`、`Statements.lean`、`Proofs.lean` に `sorry`、`axiom`、`native_decide`、`unsafe`、`partial` がないこと、`Statements.lean` の条件ごとに `<name>_proved` があること、`#print axioms` が `propext`、`Classical.choice`、`Quot.sound` だけであることを確かめる。すべて満たせば終了コード 0。
+  - `main(lean_dir: Path = LEAN_DIR, run=subprocess.run) -> int`: `lean_dir` は確かめる Lean のプロジェクトのフォルダー、`run` は `lake` の起動に使う関数（`subprocess.run` と同じ引数）。どちらも、テストが一時フォルダーのモデルとテストの `run` に置き換えるための引数（コードの小さな変更。タスク 5.2）。`lake` は `PATH` か `~/.elan/bin/lake` で探し、ないときは「NG: lake がありません。…」を出して 1 を返す。`lake build` が失敗したら、その NG を出して 1。ほかの問題（禁止された語は `<ファイル>:<行>: 禁止された語 <語>`、条件がない、証明の確認の失敗、証明がない、許されていない公理）は、すべて `NG: …` の行に出して 1。問題がなければ、条件ごとに公理を出し、「OK: Lean の確認を通りました。」で 0。コマンドは `sys.exit(main())`。
 
 ## Data Models
 
@@ -476,17 +479,22 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
 | `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3, 5.4 |
 | `scripts.build_site.main` | 組み立てのコマンドが引数を渡す関数（`main() -> None`）。`sys.argv` の `--pyodide <dir>` と `--out <dir>`（どちらも必須）を読み、`build(out, pyodide)` を呼んで、標準出力に `<out> に <置いたファイルの数> 個のファイルを置きました。` を出す。どちらかの引数がないときは、足りない引数の名前を標準エラーに出して `SystemExit`（コード 2）になり、何も書かない | Existing | — | `scripts.build_site.build` | 5.1 |
+| `python2048.web.main` | 「Web（summary）」の `web.main(rng=None)`。`js.document` の `#app` に描画し、`document` の `keydown` と `#app` の `click` を受け付け、最高記録を `js.localStorage` に読み書きする | Extended | —（加える `rng` は Game に渡すだけで、新しい振る舞いがないため、固定値を返す形の段階はない） | `python2048.game.Game`、`python2048.screen.render` | 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7 |
+| `scripts.lean_check.main` | 「Oracle と LeanCheck（summary）」の `main(lean_dir, run) -> int`。終了コードと、標準出力の `NG: …`、条件ごとの公理、`OK: …` の行 | Extended | —（加える引数は境界を置き換えるだけで、新しい振る舞いがないため、固定値を返す形の段階はない） | — | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
 
-- `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest から直接呼び出す対象にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
+- `site/main.js` はブラウザーの中でしか動かないため、pytest の対象にしません（ブラウザーでのテストは Q-09 で決める）。`web.py` は、`tests/test_web.py` が、ページの最小限の代わりを `sys.modules` の `js` と `pyodide.ffi` に入れて、CPython で `web.main` を呼びます（「Test Boundaries」）。実装のときには、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
 ### Test Boundaries
 
 | Boundary | Real check | Fake | Requirements |
 |----------|------------|------|--------------|
 | Starting a process（`tests/lean_oracle.py` の `Oracle` が `tilemerge-oracle` を起動） | 比較テスト `tests/test_lean_compare.py`（mark `boundary`）。モデルとの比較には実物が要る | なし（ほかのテストはモデルを使わない） | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 4.2 |
-| Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の2つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す。`build` を直接呼ぶものと、`main` を同じプロセスで呼ぶもの（`main` は `build` を通して実際に書くので、偽物に置き換えられない） | なし（ほかの `build` と `main` のテストは、何かを書く前に失敗する場合だけを確かめる） | 5.1, 5.2, 5.3 |
+| Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の2つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す。`build` を直接呼ぶものと、`main` を同じプロセスで呼ぶもの（`main` は `build` を通して実際に書き、その書き込みを置き換える手段はない） | なし（ほかの `build` と `main` のテストは、何かを書く前に失敗する場合だけを確かめる） | 5.1, 5.2, 5.3 |
 | Starting a process（組み立てのコマンド `python scripts/build_site.py` をプロセスとして起動する。公開のワークフローがこうして動かす） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーを引数にしてコマンドを起動し、終了コード 0 と標準出力の文を確かめる | ほかのテストは、`sys.argv` を差し替えて、同じプロセスで `main` を呼ぶ | 5.1 |
 | Writing a file（最高記録の保存。`Game` の引数 `store: BestScoreStore`。ブラウザーでは localStorage） | none: localStorage はブラウザーの中にしかない。Release の手順で、ページを開き直して確かめる | `python2048.store.MemoryStore` | 4.3, 4.4, 4.5 |
+| ブラウザーのページ（`web.py` が import する `js` の `document`、`#app`、イベント、`localStorage` と、`pyodide.ffi` の `create_proxy`、`JsException`。localStorage は Writing a file にあたる。ページそのものは画面で、Python にはページがないため、画面の部品をテストのプロセスで動かすための代わりを置く） | none in pytest: 本物は Pyodide とブラウザーの中にしかない。タスク 4.1 の Node.js の Pyodide での確認と、Release の手順で確かめる | `tests/test_web.py` の最小限の代わり: `getElementById("app")` だけが要素を返す `document`、受け付けた関数を種類ごとに覚える `addEventListener`（`create_proxy` を通っていない関数は、本物の Pyodide と同じく受け付けない）、`preventDefault` の呼び出しを数えるイベント、`getItem` と `setItem` を記録し、値がないときは `None` でない値（本物の `null` にあたる）を返し、例外を投げるようにもできる `localStorage`、`localStorage` そのものがない `js` | 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7 |
+| Starting a process（`lean_check.main` の引数 `run`。`lake build` と `lake env lean --stdin`） | none in pytest: Lean がない環境（公開のワークフロー）でも通るテストにするため。本物の起動は、Lean の確認そのもの（`python scripts/lean_check.py` を本物の `lean/` で動かす。Lean comparison tests の最後の項目）が行う | テストの `run`: 呼び出しの引数（コマンド、`cwd`、`input`、`capture_output`、`text`、`encoding`）を記録し、決めた終了コードと、本物と同じ形の `#print axioms` の出力（`'TileMerge.<name>_proved' depends on axioms: [...]` と `does not depend on any axioms`）を返す | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
+| Starting a process（テストが `python scripts/lean_check.py` をコマンドとして起動） | `tests/test_lean_check.py` の1つのテスト（mark `boundary`）が、`PATH` と `HOME` を空の一時フォルダーにして起動し、lake がないことの NG と終了コード 1 を確かめる（Lean は要らない） | ほかのテストは、同じプロセスで `main` を呼ぶ | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
 
 ### What verifies each criterion
 - **1.1** `render`: 出力にゲーム名「python2048」がある（`test_screen.py`）。
@@ -516,6 +524,10 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
   - 各操作の後: `over <盤面>` が `view().game_over` と一致する。
   - 入力には、合体あり、合体なし、変わらない操作、ゲームオーバーのすべての場合が含まれる。テストはそれぞれの場合が起きた回数を数え、どれかが 0 回なら失敗する。
 - Lean の確認: `python scripts/lean_check.py` が終了コード 0。
+
+### Tests of the browser connection and the Lean check
+- **1.2, 2.1, 3.5, 4.3–4.7** `web.main`（`test_web.py`、種を固定した `rng`）: 呼んだ直後に `#app` にゲーム名と2枚のタイルが入る。矢印キーで盤面が書き換わり `preventDefault` が1回呼ばれる。矢印以外のキーと、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、`#app` が変わらず `preventDefault` も呼ばれない。`data-action` が `new-game` と `close` の要素の `click` がゲームに渡り（ゲームオーバーまで進めて「閉じる」を押すと表示が消える）、`data-action` のない要素の `click` では何も変わらない。`localStorage` の `python2048.best` に `"1200"` があると最高記録 1200 で始まり、`null` にあたる値や読めない値では 0。スコアが最高記録を超えると `setItem("python2048.best", <スコア>)` が呼ばれる。`getItem` と `setItem` が例外を投げるときと、`js` に `localStorage` がないときも、ゲームが始まり、矢印キーを受け付け、例外は外に出ない。
+- **2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2** `lean_check.main`（`test_lean_check.py`、一時フォルダーに書いた `Defs.lean`、`Statements.lean`、`Proofs.lean` と、テストの `run`）: すべて満たすと 0 と「OK: …」と条件ごとの公理（公理がない証明は「公理なし」）。`run` に渡る入力に、条件ごとの `example : <name> := <name>_proved` と `#print axioms <name>_proved` があり、`cwd` が `lean_dir`。`PATH` と `HOME` に lake がないと、`run` を呼ばずに lake がないことの NG と 1。lake が `PATH` にあるときと `~/.elan/bin/lake` にあるときは、それを使う。`lake build` が失敗すると、その NG と 1 で、その後の確認はしない。禁止された5つの語のそれぞれが3つのファイルのそれぞれにあると、`<ファイル>:<行>: 禁止された語 <語>` の NG と 1（長い名前の一部の語は数えない）。条件がない、証明の確認が 0 以外で終わる（出力を NG に含める）、証明がない（「証明なし」）、許されていない公理がある（その名前）のそれぞれで、NG と 1。
 
 ## Security Considerations
 - 画面に出す値は数字だけですが、`render` は `html.escape` を通します。
