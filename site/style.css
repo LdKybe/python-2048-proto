@@ -1,1 +1,177 @@
-/* 仮のファイル */
+/* python2048 の見た目。暗い紺の背景に、青緑から琥珀色、珊瑚色へと変わるタイル。 */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: #14213d;
+  color: #e5e7eb;
+  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* 盤面 */
+
+.field {
+  position: relative;
+  container-type: inline-size;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #22335a;
+}
+
+.cell,
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+.cell {
+  background: #2c3f6b;
+}
+
+.tile {
+  font-size: 9cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2,
+.v4,
+.v8,
+.v128,
+.v256,
+.v512 {
+  color: #0f172a;
+}
+
+.v16,
+.v32,
+.v64,
+.v1024,
+.v2048,
+.vbig {
+  color: #f8fafc;
+}
+
+.v2 { background: #5eead4; }
+.v4 { background: #2dd4bf; }
+.v8 { background: #14b8a6; }
+.v16 { background: #0ea5e9; }
+.v32 { background: #6366f1; }
+.v64 { background: #8b5cf6; }
+.v128 { background: #f59e0b; }
+.v256 { background: #f97316; }
+.v512 { background: #fb7185; }
+.v1024 { background: #f43f5e; }
+.v2048 { background: #e11d48; }
+.vbig { background: #be123c; }
+
+/* 桁の多い数字も、マスに収める。131072 まで。 */
+.v1024,
+.v2048 {
+  font-size: 7.5cqw;
+}
+
+.vbig {
+  font-size: 5cqw;
+}
+
+/* 「ゲームオーバー」の表示 */
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: 10px;
+  background: rgba(20, 33, 61, 0.85);
+}
+
+.over-text {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* 盤面の下: スコア、最高記録、「新しいゲーム」 */
+
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.record {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #22335a;
+}
+
+.label {
+  font-size: 12px;
+}
+
+.value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #e5e7eb;
+  color: #14213d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffffff;
+}
+
+button:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+
+.message {
+  margin: 0;
+}
