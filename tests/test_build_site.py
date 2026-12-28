@@ -1,11 +1,13 @@
-"""公開するサイトの組み立て（build_site.build）。"""
+"""公開するサイトの組み立て（build_site.build と、そのコマンド build_site.main）。"""
 
 import json
 import re
+import subprocess
+import sys
 
 import pytest
 
-from scripts.build_site import ROOT, build
+from scripts.build_site import ROOT, build, main
 
 PYTHON_FILES = ["__init__.py", "game.py", "rules.py", "screen.py", "store.py", "web.py"]
 PYODIDE_FILES = [
@@ -17,12 +19,21 @@ LICENSES = [
 ]
 
 
-@pytest.mark.boundary
-def test_site_holds_page_game_and_pyodide_and_nothing_old(tmp_path):
-    pyodide = tmp_path / "package"
-    pyodide.mkdir()
+SITE_FILE_COUNT = 5 + len(LICENSES) + len(PYTHON_FILES) + len(PYODIDE_FILES)
+
+
+@pytest.fixture
+def pyodide(tmp_path):
+    """Pyodide のファイルの代わりを置いたフォルダー。"""
+    folder = tmp_path / "package"
+    folder.mkdir()
     for name in (*PYODIDE_FILES, "console.html"):
-        (pyodide / name).write_bytes(name.encode())
+        (folder / name).write_bytes(name.encode())
+    return folder
+
+
+@pytest.mark.boundary
+def test_site_holds_page_game_and_pyodide_and_nothing_old(tmp_path, pyodide):
     out = tmp_path / "_site"
     build(out, pyodide)
     (out / "old").mkdir()
@@ -77,3 +88,46 @@ def test_a_folder_that_holds_the_sources_is_refused(tmp_path, source):
 def test_the_pyodide_folder_is_refused(tmp_path):
     with pytest.raises(ValueError):
         build(tmp_path, tmp_path / "package")
+
+
+# コマンド
+
+
+def files_in(folder):
+    return [path for path in folder.rglob("*") if path.is_file()]
+
+
+@pytest.mark.boundary
+def test_command_builds_the_site_and_reports_the_number_of_files(
+        tmp_path, pyodide, monkeypatch, capsys):
+    out = tmp_path / "_site"
+    monkeypatch.setattr(sys, "argv", ["build_site.py", "--pyodide", str(pyodide), "--out", str(out)])
+    main()
+    assert len(files_in(out)) == SITE_FILE_COUNT
+    assert capsys.readouterr().out == f"{out} に {SITE_FILE_COUNT} 個のファイルを置きました。\n"
+
+
+@pytest.mark.parametrize("given, missing", [("--out", "--pyodide"), ("--pyodide", "--out")])
+def test_command_names_the_missing_argument_and_writes_nothing(
+        tmp_path, monkeypatch, capsys, given, missing):
+    folder = tmp_path / "folder"
+    monkeypatch.setattr(sys, "argv", ["build_site.py", given, str(folder)])
+    with pytest.raises(SystemExit) as stopped:
+        main()
+    assert stopped.value.code == 2
+    # 使い方の行には両方の引数が出るので、最後の行で確かめる。
+    message = capsys.readouterr().err.splitlines()[-1]
+    assert missing in message and given not in message
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.boundary
+def test_command_runs_as_a_process(tmp_path, pyodide):
+    out = tmp_path / "_site"
+    result = subprocess.run(
+        [sys.executable, "scripts/build_site.py", "--pyodide", str(pyodide), "--out", str(out)],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert (result.returncode, result.stderr) == (0, "")
+    assert result.stdout == f"{out} に {SITE_FILE_COUNT} 個のファイルを置きました。\n"
+    assert len(files_in(out)) == SITE_FILE_COUNT
