@@ -1,7 +1,7 @@
 {
   "feature_name": "tile-merge-puzzle",
   "created_at": "2026-12-28T02:48:43Z",
-  "updated_at": "2026-12-28T06:17:40Z",
+  "updated_at": "2026-12-28T06:19:51Z",
   "language": "ja",
   "phase": "implementation-complete",
   "approvals": {
@@ -26,5 +26,9 @@
   "lean_target_reason": "盤面と移動の方向から次の盤面とスコアを決めるルールを追加します。ルールの定義をそのまま言い換えたものではなく、ルールが満たすべき性質（たとえば「移動と合体の前後で、タイルの数字の合計は変わらない」）を、確かめる条件として書けます。",
   "lean_models": [
     "TileMerge"
-  ]
+  ],
+  "baseline_reflected": {
+    "game-2048": 1
+  },
+  "archived_at": "2026-12-28T06:19:51Z"
 }
