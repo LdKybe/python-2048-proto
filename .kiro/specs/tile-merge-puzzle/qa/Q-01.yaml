@@ -18,11 +18,17 @@ recommendation: |
   依頼のとおり「2048」にします。
 answer:
   selected: []
-  text: '2048にしてください。そもそもMITライセンスです。'
-conclusion: 'ゲームの名前は「2048」にします。'
+  text: 'dopa2048という名前にします。2048は年代です。'
+conclusion: 'ゲームの名前は「dopa2048」にします。'
 affects: 'brief: Scope, requirements 1.1'            # what the decision changed: 'requirements 2.1', 'design: Data model'
 changed_by: ''         # the number of a later question that replaced this decision
 history:
+- at: '2026-12-28T03:18:11.597Z'
+  selected: []
+  text: |
+    2048にしてください。そもそもMITライセンスです。
+  note: |
+    ユーザーが課題 PY2048-1 のコメントで名前を「dopa2048」に変更しました。
 - at: '2026-12-28T02:33:59.723Z'
   selected: []
   text: |
