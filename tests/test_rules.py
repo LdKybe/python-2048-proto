@@ -60,7 +60,7 @@ def test_all_lines_move_at_once_and_gains_add_up():
     ), 4 + 8 + 16)
 
 
-@pytest.mark.parametrize("cells", [(0,) * 15, (0,) * 17, (0,) * 15 + (-2,)])
+@pytest.mark.parametrize("cells", [(0,) * 15, (0,) * 17, (0,) * 15 + (-1,)])
 def test_invalid_board_is_an_error(cells):
     with pytest.raises(ValueError):
         move(cells, Direction.LEFT)

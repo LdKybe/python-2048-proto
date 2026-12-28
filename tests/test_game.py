@@ -240,6 +240,17 @@ def test_best_score_follows_the_score_only_when_it_is_exceeded(new_seeded_game):
     assert kept and exceeded
 
 
+def test_best_score_changes_from_one_point_above_it(new_seeded_game):
+    first_score = next(after.score for _, _, after in presses(new_seeded_game(), seed=0)
+                       if after.score)
+    for saved, kept in [(first_score, f"0{first_score}"), (first_score - 1, str(first_score))]:
+        store = MemoryStore(f"0{saved}")
+        for _, _, view in presses(new_seeded_game(store=store), seed=0):
+            if view.score:
+                break
+        assert (view.score, view.best, store.read()) == (first_score, first_score, kept)
+
+
 def test_best_score_is_not_rewritten_in_a_later_lower_game(new_seeded_game):
     store = MemoryStore()
     game = new_seeded_game(store=store)

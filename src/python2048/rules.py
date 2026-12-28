@@ -32,7 +32,7 @@ def _line_positions(direction: Direction) -> list[list[int]]:
 
 
 def _slide(line: list[int]) -> tuple[list[int], int]:
-    """1列を先頭の方向に滑らせる。先頭に近いタイルから順に、1枚につき1回だけ合体させる。"""
+    """1列のタイルを、先頭に近いものから順に、1枚につき1回だけ合体させる。空きは除いて返す。"""
     tiles = [value for value in line if value]
     slid: list[int] = []
     gained = 0
@@ -42,12 +42,12 @@ def _slide(line: list[int]) -> tuple[list[int], int]:
             value += tiles.pop(0)
             gained += value
         slid.append(value)
-    return slid + [0] * (len(line) - len(slid)), gained
+    return slid, gained
 
 
 def _check(cells: Cells) -> None:
     if len(cells) != SIZE * SIZE or any(value < 0 for value in cells):
-        raise ValueError(f"盤面は 0 以上の数 {SIZE * SIZE} 個です: {cells}")
+        raise ValueError(f"盤面は 0 以上の数 16 個です: {cells}")
 
 
 def move(cells: Cells, direction: Direction) -> tuple[Cells, int]:
@@ -58,7 +58,7 @@ def move(cells: Cells, direction: Direction) -> tuple[Cells, int]:
     for positions in _line_positions(direction):
         line, points = _slide([cells[position] for position in positions])
         gained += points
-        for position, value in zip(positions, line):
+        for position, value in zip(positions, line):  # 残りのマスは空き
             moved[position] = value
     return tuple(moved), gained
 
