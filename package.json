@@ -1,0 +1,14 @@
+{
+  "name": "python2048-dev",
+  "description": "開発のときだけ使う道具。公開するサイトには入らない",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "playwright test",
+    "test:mutation": "stryker run"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "10.3.0"
+  }
+}

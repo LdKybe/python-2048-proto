@@ -8,3 +8,11 @@
 # Python
 __pycache__/
 .pytest_cache/
+
+# ブラウザーのテストと変異テスト
+node_modules/
+/_site_test/
+/test-results/
+/playwright-report/
+/reports/
+/.stryker-tmp/

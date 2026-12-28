@@ -1,0 +1,28 @@
+version: 1
+coverage:
+  task: none
+  final: all
+  threshold: 90
+mutation:
+  task: none
+  final: diff
+function_size:
+  complexity: 10
+  statements: 50
+  arguments: 5
+  nesting: 5
+rules:
+  exclusion_reason: true
+  lint_suppression: true
+  loosened_settings: true
+  function_size_tool: true
+targets:
+  - name: python
+    root: .
+    include: ['src/**/*.py', 'scripts/**/*.py']
+    exclude: ['scripts/lean_check.py']   # Q-10: Lean の確認のスクリプトそのものは確かめない。本物の lean/ で動かして確かめる
+  - name: site
+    root: .
+    include: ['site/main.js']
+    exclude: []
+    mutation: [npx, stryker, run]

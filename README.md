@@ -38,6 +38,29 @@ python -m pytest --ignore=tests/test_lean_compare.py
 python -m pytest
 ```
 
+### ブラウザーのテスト
+
+ゲームの読み込み（`site/main.js`）は、組み立てたサイトを本物のブラウザーで開いて確かめます。Node.js 22 以上と、「手元で動かす」で展開した Pyodide（`package/`）が必要です。
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+- インストール済みの Chrome を使うときは、`npx playwright install` の代わりに、環境変数 `CHROME_PATH` に実行ファイルのパスを入れます。
+- Pyodide が `package/` 以外にあるときは、環境変数 `PYODIDE_DIR` にフォルダーのパスを入れます。
+
+### 変異テスト
+
+`site/main.js` を少しずつ書き換え、ブラウザーのテストが失敗するかを確かめます。時間がかかるので、公開のときには動かしません。
+
+```bash
+npm run test:mutation
+```
+
+レポートは `reports/mutation/mutation.html` にできます。
+
 ## Lean の確認
 
 ルールのモデルと、その証明が `lean/` にあります。Lean 4.37.1 が必要です（[elan](https://github.com/leanprover/elan) でインストールします。約 3 GB）。
@@ -50,7 +73,7 @@ python scripts/lean_check.py
 
 ## 公開
 
-`main` に push すると、`.github/workflows/pages.yml` がテスト、組み立て、GitHub Pages への公開を行います。GitHub の Actions の画面から、手動でも実行できます。
+`main` に push すると、`.github/workflows/pages.yml` がテスト、組み立て、ブラウザーのテスト、GitHub Pages への公開を行います。GitHub の Actions の画面から、手動でも実行できます。
 
 最初に1回だけ、GitHub でリポジトリの設定が必要です。
 

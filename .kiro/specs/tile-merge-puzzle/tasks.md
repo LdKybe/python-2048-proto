@@ -97,7 +97,7 @@
   - _Interfaces: python2048.game.Game_
   - _Requirements: 1.3, 3.1, 3.2, 3.3, 3.5, 4.3, 4.4, 4.5, 4.7_
 
-- [ ] 4. Integration: ブラウザーとの接続と公開
+- [x] 4. Integration: ブラウザーとの接続と公開
   - _Reviewed: 316d9d6_
 - [x] 4.1 ブラウザーでゲームを動かす
   - ページの枠、Pyodide を読み込んでゲームのファイルを置くスクリプト、キーとボタンをゲームに渡して画面を書き換える接続、localStorage を使う保存先を作る
@@ -164,7 +164,7 @@
   - _Interfaces: python2048.web.main_
   - _Requirements: 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 4.8 ゲームの読み込みのブラウザーのテストを作る
+- [x] 4.8 ゲームの読み込みのブラウザーのテストを作る
   - 設計の File Structure Plan のとおりに、`package.json`（`@playwright/test` 1.66.1 と `@stryker-mutator/core` 10.3.0 を開発のときだけの依存関係として版を固定）、`package-lock.json`、`playwright.config.mjs`、`stryker.config.mjs`、`tests/browser/` を作り、`.gitignore` に設計に挙げたフォルダーを加える。`site/main.js` は変えない
   - 確かめる内容は、設計の「Tests of the browser connection and the Lean check」の `site/main.js` の項目。テストは、ページを開く前に、環境変数 `__STRYKER_ACTIVE_MUTANT__` の値を `globalThis.__stryker__.activeMutant` としてページに入れる
   - 公開のワークフローに、設計の「Workflow」のとおりにブラウザーのテストを加える。変異テストは加えない
