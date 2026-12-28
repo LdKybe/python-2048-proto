@@ -102,7 +102,7 @@ graph TB
   - **Why**: 比較テストが、置かれたマスから、それが何番目の空きマスか（モデルの `k`）を逆算して、モデルの `step` と照らし合わせられる。テストは種を固定した `random.Random` を渡すだけでよい。
   - **Not chosen**: `random.choice` と `random.choices`（呼び出しの中身が Python の版で変わりうる）。
 - **Decision**: 公開するサイトに、Pyodide とそれに含まれるソフトウェアのライセンスの表示を置く。`site/pyodide-license.txt`（このプロジェクトが書く説明）と、`site/licenses/` の中のライセンス文（元の文書をそのまま写したもの）を、組み立てで `out_dir` に写す。内容は「Data Models」の「ライセンスの表示」。
-  - **Why**: npm の `pyodide@314.0.8` には `LICENSE` のファイルがない（tarball の 14 個のファイルで確認）。MPL-2.0 は、実行できる形で配布するときに、ライセンスと、ソースコードの入手先を知らせることを求める。Pyodide に含まれる CPython 3.14.2 の PSF License は、ライセンスの文書と著作権の表示を残すことを求める。BSD や MIT のライセンスの部品（zstd、Emscripten の実行部分など）は、配布物にその表示を含めることを求める。
+  - **Why**: npm の `pyodide@314.0.8` には `LICENSE` のファイルがない（tarball の 14 個のファイルで確認）。MPL-2.0 は、実行できる形で配布するときに、ライセンスと、ソースコードの入手先を知らせることを求める。Pyodide に含まれる CPython 3.14.2 の PSF License は、ライセンスの文書と著作権の表示を残すことを求める。BSD や MIT のライセンスの部品（zstd、Emscripten の実行部分、musl libc など）は、配布物にその表示を含めることを求める。
   - **Not chosen**: Pyodide の `LICENSE` を npm から取る（tarball にない）。公開の手順で GitHub から取得する（公開のたびに外部の取得が増え、取得先の変化で失敗しうる）。
 - **Decision**: 最高記録は localStorage のキー `python2048.best` に、10進数の文字列で保存する。値がない、数字でない、負の数のときは 0 とする。localStorage が使えないときは、ページを開いている間だけ覚えておき、エラーは表示しない。
   - **Why**: 一度公開すると、遊ぶ人のブラウザーに残った値を次の版も読む。形式を単純にしておく。
@@ -375,7 +375,7 @@ class MemoryStore:
 
 #### Web（summary）
 - `web.main()`: `Game(random.Random(), LocalStorageStore())` を作り、`#app` に `render(game.view())` を入れる。
-  - `keydown`: `ARROW_KEYS` のキーならページのスクロールを止めて（`preventDefault`）`press` を呼び、画面を書き換える。
+  - `keydown`: Alt、Ctrl、Meta のどれかが押されているとき（`altKey`、`ctrlKey`、`metaKey` のどれかが真）は何もしない（`press` も `preventDefault` も呼ばない）。ブラウザーの戻る・進む（Alt+←、Alt+→）などのショートカットを妨げないため。それ以外で `ARROW_KEYS` のキーなら、ページのスクロールを止めて（`preventDefault`）`press` を呼び、画面を書き換える。
   - `#app` の `click`: 押された要素の `data-action` が `new-game` なら `new_game`、`close` なら `close_game_over` を呼び、画面を書き換える。
 - `site/index.html` は、`<main id="app">` の後ろ（`#app` の外）に `<footer class="site-footer"><a href="pyodide-license.txt">ライセンス</a></footer>` を置く（5.4）。`web.py` と `main.js` が書き換えるのは `#app` の中だけなので、リンクは読み込み中も、読み込みに失敗したときも、ゲーム中も残る。
 - `LocalStorageStore`: `read` は `localStorage.getItem("python2048.best")`、`write` は `setItem("python2048.best", text)`。どちらも例外のときは、メモリーに覚えた文字列を使う。
@@ -436,6 +436,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
     - CPython 3.14.2（Python Software Foundation License Version 2）: `licenses/python-LICENSE.txt`。CPython に組み込まれたソフトウェア（expat、libffi、libmpdec、mimalloc、zlib など）のライセンス: `licenses/python-incorporated-software.rst`
     - Zstandard 1.5.7（BSD License）: `licenses/zstd-LICENSE.txt`
     - Emscripten 5.0.3 の実行部分（MIT License と University of Illinois/NCSA Open Source License）: `licenses/emscripten-LICENSE.txt`
+    - Emscripten の C の標準ライブラリーのもとになった musl libc（MIT License）: `licenses/musl-COPYRIGHT.txt`
     - CPython に含まれる HACL*（MIT License。`Doc/license.rst` には載っていない）: `licenses/hacl-LICENSE.txt`
     - hiwire（Mozilla Public License 2.0、Pyodide のプロジェクトの一部）、XZ Utils 5.2.2 の liblzma と SQLite 3.39.0（パブリックドメイン）、bzip2（配布物に表示を含める条件はない）
 - `site/licenses/` には、次の文書をそのまま写す（取得元。どれも raw.githubusercontent.com から取得できることを確かめた）。
@@ -443,6 +444,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
   - `python-incorporated-software.rst`: https://raw.githubusercontent.com/python/cpython/v3.14.2/Doc/license.rst
   - `zstd-LICENSE.txt`: https://raw.githubusercontent.com/python/cpython-source-deps/zstd-1.5.7/LICENSE
   - `emscripten-LICENSE.txt`: https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/LICENSE
+  - `musl-COPYRIGHT.txt`: https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/system/lib/libc/musl/COPYRIGHT（`emscripten-LICENSE.txt` は、musl libc については、このファイルの場所を示すだけで、文を含まない）
   - `hacl-LICENSE.txt`: https://raw.githubusercontent.com/python/cpython/v3.14.2/Modules/_hacl/Hacl_Hash_SHA2.c の先頭のコメントにある MIT License の文（1–22 行目。コメントの記号 `/*`、` *`、`*/` を除く）
 - Pyodide の版を変えるときは、この一覧と各文書を確かめ直す（Revalidation Triggers の「Pyodide の版の変更」）。
 
@@ -472,7 +474,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
 | `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3, 5.4 |
 
-- `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest から直接呼び出す対象にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
+- `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest から直接呼び出す対象にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
 ### Test Boundaries
 

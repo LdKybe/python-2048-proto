@@ -131,6 +131,20 @@
   - _Interfaces: scripts.build_site.build_
   - _Requirements: 5.4_
 
+- [ ] 4.4 musl libc のライセンス文を加える
+  - 設計の「ライセンスの表示」の取得元から musl libc の `COPYRIGHT` を取得し、手を加えずに `site/licenses/musl-COPYRIGHT.txt` に置く。`site/pyodide-license.txt` の日本語と英語のソフトウェアの一覧に、musl libc とこのファイルを加える
+  - 組み立てのテストで確かめるライセンスのファイルに、このファイルを加える
+  - 完了の条件: 組み立てたサイトの `licenses/` に、設計に挙げた6つのファイルがあり、そのことを組み立てのテストが確かめ、すべてのテストが通る。`musl-COPYRIGHT.txt` が取得元のファイルと同じ内容である
+  - _Boundary: site/licenses/, site/pyodide-license.txt, tests/test_build_site.py_
+  - _Interfaces: scripts.build_site.build_
+  - _Requirements: 5.1_
+
+- [ ] 4.5 修飾キーを押したままの矢印キーでは何もしない
+  - ブラウザー接続の `keydown` で、Alt、Ctrl、Meta のどれかが押されているときは、ゲームに渡さず、ページの既定の動作も止めない（設計の「Web（summary）」）
+  - 完了の条件: タスク 4.1 と同じ Node.js の Pyodide の確認で、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれず、修飾キーのない矢印キーでは、これまでどおり盤面が書き換わり `preventDefault` が呼ばれる。すべてのテストが通る
+  - _Boundary: Web (src/python2048/web.py)_
+  - _Requirements: 2.1_
+
 - [x] 5. Validation: モデルとの比較
   - _Reviewed: 90c7e79_
 - [x] 5.1 ゲームとモデルを比べるテストを作る

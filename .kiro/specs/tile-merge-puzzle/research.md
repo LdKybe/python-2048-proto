@@ -28,7 +28,8 @@
   - Pyodide の CPython のビルドには、libffi、hiwire（MPL-2.0）、XZ Utils 5.2.2 の liblzma、Zstandard 1.5.7、SQLite 3.39.0 が加わります（`cpython/Makefile`）。`pyodide.asm.wasm` には、zlib、bzip2、expat、libmpdec、SQLite、HACL* の文字列があります。
   - CPython の PSF License は、ライセンスの文書と著作権の表示を残すことを求めます。CPython に組み込まれたソフトウェア（expat、libffi、libmpdec、mimalloc、zlib など）のライセンスは、`Doc/license.rst` にまとまっています。
   - Zstandard の BSD License、Emscripten の MIT License、CPython に含まれる HACL* の MIT License（`Doc/license.rst` には載っておらず、`Modules/_hacl/` のソースの先頭に書かれている）は、配布物に表示を含めることを求めます。liblzma と SQLite はパブリックドメインです。bzip2 と zlib のライセンスは、実行できる形の配布物に表示を含める条件を持ちません。
-- **Implications**: `site/pyodide-license.txt` に説明を書き、`site/licenses/` に 5 つの文書をそのまま写します（`design.md` の「ライセンスの表示」）。
+  - Emscripten の C の標準ライブラリーは musl libc をもとにしています。Emscripten 5.0.3 の `LICENSE` は、musl libc が MIT License であることと `system/lib/libc/musl/COPYRIGHT` の場所を示すだけで、その文を含みません。そのため、`COPYRIGHT` も写します（raw.githubusercontent.com から取得できることを確かめました）。`pyodide.asm.wasm` の文字列には musl の名前は残っていませんが、C の標準ライブラリーは `pyodide.asm.wasm` に入っています（実装の担当者の指摘）。
+- **Implications**: `site/pyodide-license.txt` に説明を書き、`site/licenses/` に 6 つの文書をそのまま写します（`design.md` の「ライセンスの表示」）。
 
 ### GitHub Pages への公開
 - **Context**: 要件 5.1、5.2。ブリーフの前提: リポジトリの公開範囲は、ユーザーが「公開」に変更します。
