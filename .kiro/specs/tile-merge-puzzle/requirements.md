@@ -10,10 +10,10 @@
 詳細は `brief.md` にあります。
 
 ## Introduction
-ブラウザーで遊べるゲーム「dopa2048」をPythonで作成し、GitHub Pagesで公開します。ルールは、タイルを合体させる有名なパズル（元のゲームは「2048」）と同じです。ただし、2048のタイルを作ることはゲームの目的にしません。名前と見た目は、このゲーム独自のものです。
+ブラウザーで遊べるゲーム「python2048」をPythonで作成し、GitHub Pagesで公開します。ルールは、タイルを合体させる有名なパズル（元のゲームは「2048」）と同じです。ただし、2048のタイルを作ることはゲームの目的にしません。名前と見た目は、このゲーム独自のものです。
 
 ## Boundary Context
-- **In scope**: 元のゲームと同じルールのdopa2048、矢印キーでの操作、スコアと最高記録、「新しいゲーム」ボタン、GitHub Pagesでの公開
+- **In scope**: 元のゲームと同じルールのpython2048、矢印キーでの操作、スコアと最高記録、「新しいゲーム」ボタン、GitHub Pagesでの公開
 - **Out of scope**:
   - 2048のタイルができたときに、達成したことを知らせる表示（Q-03）
   - 画面の方向ボタンでの操作と、指でなぞる操作。キーボードのない機器では操作できません（Q-04）
@@ -30,54 +30,54 @@ _Baseline: game-2048 new_
 **Objective:** As a 遊ぶ人, I want ページを開いてすぐにゲームを始められること, so that 準備をせずに遊べる
 
 #### Acceptance Criteria
-1. The dopa2048 shall ゲーム名として「dopa2048」を画面に表示する (Q-01)
-2. When ページが開かれたとき, the dopa2048 shall 新しいゲームを始める (brief, Q-05)
-3. When 新しいゲームが始まるとき, the dopa2048 shall 4×4の盤面の、無作為に選んだ2つのマスにタイルを1枚ずつ置く (brief)
-4. When ゲームの開始時の2枚、または操作の後の新しいタイルを置くとき, the dopa2048 shall タイルの数字を90%の確率で2、10%の確率で4にする (brief)
+1. The python2048 shall ゲーム名として「python2048」を画面に表示する (Q-01)
+2. When ページが開かれたとき, the python2048 shall 新しいゲームを始める (brief, Q-05)
+3. When 新しいゲームが始まるとき, the python2048 shall 4×4の盤面の、無作為に選んだ2つのマスにタイルを1枚ずつ置く (brief)
+4. When ゲームの開始時の2枚、または操作の後の新しいタイルを置くとき, the python2048 shall タイルの数字を90%の確率で2、10%の確率で4にする (brief)
 
 ### Requirement 2: タイルの移動と合体
 _Baseline: game-2048 new_
 **Objective:** As a 遊ぶ人, I want 矢印キーでタイルを動かして合体させること, so that 元のゲームと同じルールで遊べる
 
 #### Acceptance Criteria
-1. When 上下左右いずれかの矢印キーが押されたとき, the dopa2048 shall すべてのタイルを、ほかのタイルか盤面の端に当たるまで、キーの方向に動かす (brief, Q-04)
-2. When 動いたタイルが同じ数字のタイルに当たったとき, the dopa2048 shall その2枚を、数字が2倍のタイル1枚に合体させる (brief)
-3. The dopa2048 shall 合体してできたタイルを、同じ操作の中ではもう一度合体させない (brief)
-4. If 同じ数字のタイルが、移動の方向に沿って3枚以上並んでいる場合, then the dopa2048 shall 移動する方向の端に近いタイルから順に合体させる (brief)
-5. When 操作によって盤面が変わったとき, the dopa2048 shall 空いているマスから無作為に選んだ1か所に、新しいタイルを1枚置く (brief)
-6. If 矢印キーが押されても盤面が変わらない場合, then the dopa2048 shall 新しいタイルを置かない (brief)
+1. When 上下左右いずれかの矢印キーが押されたとき, the python2048 shall すべてのタイルを、ほかのタイルか盤面の端に当たるまで、キーの方向に動かす (brief, Q-04)
+2. When 動いたタイルが同じ数字のタイルに当たったとき, the python2048 shall その2枚を、数字が2倍のタイル1枚に合体させる (brief)
+3. The python2048 shall 合体してできたタイルを、同じ操作の中ではもう一度合体させない (brief)
+4. If 同じ数字のタイルが、移動の方向に沿って3枚以上並んでいる場合, then the python2048 shall 移動する方向の端に近いタイルから順に合体させる (brief)
+5. When 操作によって盤面が変わったとき, the python2048 shall 空いているマスから無作為に選んだ1か所に、新しいタイルを1枚置く (brief)
+6. If 矢印キーが押されても盤面が変わらない場合, then the python2048 shall 新しいタイルを置かない (brief)
 
 ### Requirement 3: ゲームの継続とゲームオーバー
 _Baseline: game-2048 new_
 **Objective:** As a 遊ぶ人, I want 動かせるタイルがある間は続けて遊べること, so that 2048より大きい数字のタイルも作れる
 
 #### Acceptance Criteria
-1. When 空いているマスがなくなり、上下左右に隣り合う同じ数字のタイルもなくなったとき, the dopa2048 shall ゲームオーバーにする (brief)
-2. While 空いているマス、または上下左右に隣り合う同じ数字のタイルがある間, the dopa2048 shall ゲームオーバーにせずにゲームを続ける (brief)
-3. When 2048のタイルができたとき, the dopa2048 shall 達成したことを知らせる表示をせずに、そのままゲームを続ける (Q-03)
-4. The dopa2048 shall 2048のタイルを作ることがゲームの目的であるという説明を画面に表示しない (Q-03)
+1. When 空いているマスがなくなり、上下左右に隣り合う同じ数字のタイルもなくなったとき, the python2048 shall ゲームオーバーにする (brief)
+2. While 空いているマス、または上下左右に隣り合う同じ数字のタイルがある間, the python2048 shall ゲームオーバーにせずにゲームを続ける (brief)
+3. When 2048のタイルができたとき, the python2048 shall 達成したことを知らせる表示をせずに、そのままゲームを続ける (Q-03)
+4. The python2048 shall 2048のタイルを作ることがゲームの目的であるという説明を画面に表示しない (Q-03)
 
 ### Requirement 4: スコア、最高記録、新しいゲーム
 _Baseline: game-2048 new_
 **Objective:** As a 遊ぶ人, I want スコアと最高記録を見て、いつでも新しいゲームを始められること, so that 上達を確かめながら繰り返し遊べる
 
 #### Acceptance Criteria
-1. The dopa2048 shall 進行中のゲームのスコアを画面に表示する (Q-05)
-2. When タイルが合体したとき, the dopa2048 shall 合体してできたタイルの数字をスコアに加算する (Q-05)
-3. The dopa2048 shall スコアの最高記録を画面に表示する (Q-05)
-4. When スコアが最高記録を超えたとき, the dopa2048 shall そのスコアを新しい最高記録として保存する (Q-05)
-5. When 同じブラウザーでページを開き直したとき, the dopa2048 shall 保存されている最高記録を表示する (Q-05)
-6. The dopa2048 shall 「新しいゲーム」ボタンを、ゲームの進行中もゲームオーバーの後も押せる状態で表示する (Q-05)
-7. When 「新しいゲーム」ボタンが押されたとき, the dopa2048 shall 進行中の盤面を破棄して、新しいゲームを始める (Q-05)
+1. The python2048 shall 進行中のゲームのスコアを画面に表示する (Q-05)
+2. When タイルが合体したとき, the python2048 shall 合体してできたタイルの数字をスコアに加算する (Q-05)
+3. The python2048 shall スコアの最高記録を画面に表示する (Q-05)
+4. When スコアが最高記録を超えたとき, the python2048 shall そのスコアを新しい最高記録として保存する (Q-05)
+5. When 同じブラウザーでページを開き直したとき, the python2048 shall 保存されている最高記録を表示する (Q-05)
+6. The python2048 shall 「新しいゲーム」ボタンを、ゲームの進行中もゲームオーバーの後も押せる状態で表示する (Q-05)
+7. When 「新しいゲーム」ボタンが押されたとき, the python2048 shall 進行中の盤面を破棄して、新しいゲームを始める (Q-05)
 
 ### Requirement 5: Pythonでの作成と公開
 _Baseline: game-2048 new_
-**Objective:** As a 依頼者, I want Pythonで作成したdopa2048をインターネットに公開すること, so that URLを知っている人が遊べる
+**Objective:** As a 依頼者, I want Pythonで作成したpython2048をインターネットに公開すること, so that URLを知っている人が遊べる
 
 #### Acceptance Criteria
-1. The dopa2048 shall GitHub Pagesで公開される (Q-02, Q-06)
-2. When 公開先のURLがブラウザーで開かれたとき, the dopa2048 shall そのブラウザーの中で遊べる状態になる (brief, Q-02, Q-06)
-3. The dopa2048 shall タイルの移動、合体、スコアの計算、ゲームオーバーの判定を、Pythonで書かれたプログラムで行う (brief)
+1. The python2048 shall GitHub Pagesで公開される (Q-02, Q-06)
+2. When 公開先のURLがブラウザーで開かれたとき, the python2048 shall そのブラウザーの中で遊べる状態になる (brief, Q-02, Q-06)
+3. The python2048 shall タイルの移動、合体、スコアの計算、ゲームオーバーの判定を、Pythonで書かれたプログラムで行う (brief)
 
 ## Behavior Removals
 - none
