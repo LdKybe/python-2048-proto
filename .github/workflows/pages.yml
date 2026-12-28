@@ -1,0 +1,40 @@
+# テストを通し、サイトを組み立てて、GitHub Pages に公開する。
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install "pytest>=9,<10"
+      # モデルとの比較テストには Lean が要るため、ここでは動かさない。
+      - run: python -m pytest --ignore=tests/test_lean_compare.py
+      - name: Pyodide を取得する
+        run: |
+          npm pack pyodide@314.0.8
+          tar -xzf pyodide-314.0.8.tgz
+      - run: python scripts/build_site.py --pyodide package --out _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: deployment
