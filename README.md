@@ -49,7 +49,7 @@ npm run test:browser
 ```
 
 - インストール済みの Chrome を使うときは、`npx playwright install` の代わりに、環境変数 `CHROME_PATH` に実行ファイルのパスを入れます。
-- Pyodide が `package/` 以外にあるときは、環境変数 `PYODIDE_DIR` にフォルダーのパスを入れます。
+- Pyodide が `package/` 以外にあるときは、環境変数 `PYODIDE_DIR` にフォルダーの絶対パスを入れます。
 
 ### 変異テスト
 
