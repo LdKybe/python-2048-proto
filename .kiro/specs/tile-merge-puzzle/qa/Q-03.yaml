@@ -1,0 +1,34 @@
+id: 'Q-03'
+interview: 'tile-merge-puzzle'
+title: '目標の2048のタイルができた後の動作'
+status: settled            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: 2048のタイルができた後に、続けて遊べるようにするかどうかを決めます。
+
+  今の状態:
+  - 目標は、同じ数字のタイルを重ねて、2048のタイルを作ることです。
+  - 動かせるタイルがなくなると、ゲームオーバーになります。
+  - 依頼には、目標を達成した後の動作は書かれていません。
+question: |
+  2048のタイルができた後、ゲームをどのようにしますか。
+why: |
+  目標を達成したときの画面の表示と、その後に操作できるかどうかが決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    達成を表示し、希望すれば続けて遊べます。続けるかどうかを選ぶ操作が1回増えます。
+- id: B
+  recommended: false
+  text: |
+    達成を表示して、そのゲームを終了します。2048より大きい数字は目指せません。
+recommendation: |
+  A。目標を達成した後も、ゲームオーバーになるまで、より大きい数字を目指して遊べます。
+answer:
+  selected: []
+  text: '何もアクションしないでいいです。2048を作るのが目的のゲームではないです。'
+conclusion: '2048のタイルができても何も表示せず、そのまま続けて遊べます。2048を作ることはゲームの目的にしません。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 3.3, 3.4'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

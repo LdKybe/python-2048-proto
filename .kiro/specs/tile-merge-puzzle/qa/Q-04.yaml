@@ -1,0 +1,39 @@
+id: 'Q-04'
+interview: 'tile-merge-puzzle'
+title: 'タイルを動かす操作の方法'
+status: settled            # open | answered | settled | withdrawn
+select: multiple        # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: タイルを上下左右に動かす操作を、どの方法でできるようにするかを決めます。
+
+  今の状態:
+  - 依頼には、操作の方法は書かれていません。
+  - 1回の操作で、盤面のすべてのタイルが、選んだ方向に動きます。
+  - 複数の方法を選べます。選んだ方法のすべてで操作できます。
+  - ゲームはインターネットに公開するため、スマートフォンでも開けます。
+question: |
+  タイルを動かす操作は、どの方法でできるようにしますか。
+why: |
+  遊べる機器が決まります。選んだ方法の数だけ、作成と確認の作業が増えます。
+choices:
+- id: A
+  recommended: true
+  text: |
+    キーボードの矢印キーで動かせます。キーボードのない機器では操作できません。
+- id: B
+  recommended: false
+  text: |
+    画面に表示した上下左右のボタンを、マウスや指で押して動かせます。画面にボタンの場所が必要です。
+- id: C
+  recommended: true
+  text: |
+    タッチ画面を指でなぞって動かせます。タッチ画面のない機器では使えません。
+recommendation: |
+  A、C。PCでは矢印キー、スマートフォンでは指で遊べます。PCだけで遊ぶ場合は、Aだけで足ります。
+answer:
+  selected: [A]
+  text: ''
+conclusion: 'タイルは、キーボードの矢印キーだけで動かします。画面のボタンと指でなぞる操作は作成しません。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 2.1, Boundary Context'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

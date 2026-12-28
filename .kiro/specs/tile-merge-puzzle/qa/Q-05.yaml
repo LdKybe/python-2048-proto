@@ -1,0 +1,44 @@
+id: 'Q-05'
+interview: 'tile-merge-puzzle'
+title: '依頼に書かれていない機能の追加（スコア、最高記録、新しいゲームの開始、続きから再開）'
+status: settled            # open | answered | settled | withdrawn
+select: multiple        # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: 依頼に書かれていない機能のうち、追加するものを決めます。
+
+  今の状態:
+  - 次の4つは依頼にはなく、こちらからの提案です。選ばなかったものは作成されません。
+  - スコアの例: 4と4を重ねて8ができると、8点が加算されます。
+  - 最高記録の例: 前回1200点なら、翌日に開いても「最高 1200」と表示されます。
+  - 新しいゲームの開始の例: 行き詰まったときに、ボタンを押して新しいゲームを始めます。
+  - 再開の例: ページを閉じて開き直すと、閉じる前の盤面が表示されます。
+question: |
+  次の4つの機能のうち、どれを追加しますか。
+why: |
+  画面に表示する項目と、作成する機能の数が決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    スコアを画面に表示します。画面に表示する項目が1つ増えます。
+- id: B
+  recommended: true
+  text: |
+    スコアの最高記録を保存して表示します（Aも必要です）。別のブラウザーや別の機器には引き継がれません。
+- id: C
+  recommended: true
+  text: |
+    「新しいゲーム」ボタンで、いつでも新しいゲームを始められます。押すと、進行中の盤面は失われます。
+- id: D
+  recommended: false
+  text: |
+    ページを開き直したときに、続きから再開できます。盤面を保存して元に戻す機能の分、作業が増えます。
+recommendation: |
+  A、B、C。上達が数字で見え、ゲームオーバーの後もすぐに次のゲームを始められます。Dは後からでも追加できます。
+answer:
+  selected: [A, B, C]
+  text: ''
+conclusion: 'スコアの表示、スコアの最高記録の保存と表示、「新しいゲーム」ボタンを追加します。続きからの再開は追加しません。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 1.2, 4.1-4.7, Boundary Context'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

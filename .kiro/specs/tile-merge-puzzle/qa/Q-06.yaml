@@ -1,0 +1,39 @@
+id: 'Q-06'
+interview: 'tile-merge-puzzle'
+title: 'ゲームをインターネットに公開する方法'
+status: settled            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: ゲームをインターネットに公開する方法を決めます。
+
+  今の状態:
+  - リポジトリ（ソースコードの保管場所）は、現在は非公開です。
+  - GitHub Pagesで非公開のリポジトリから公開するには、GitHubの有料プランが必要です。
+  - どの方法でも、公開したゲームは、URLを知っている人なら誰でも開けます。
+  - GitHub Pagesでは、Pythonは遊ぶ人のブラウザーの中で動きます。最初に開くときに、読み込みの待ち時間があります。
+question: |
+  ゲームを、どの方法でインターネットに公開しますか。
+why: |
+  公開の手順と、ご自身で行う準備（リポジトリの公開、契約、アカウントの作成）が決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    GitHub Pagesで公開し、リポジトリを公開に変更します。変更はご自身で行い、ソースコードも誰でも見られます。
+- id: B
+  recommended: false
+  text: |
+    GitHub Pagesで公開し、リポジトリは非公開のままにします。GitHubの有料プランの契約が必要です。
+- id: C
+  recommended: false
+  text: |
+    Pythonをサーバーで動かす別のサービスで公開します。リポジトリは非公開のままにできますが、アカウント作成が必要です。
+recommendation: |
+  A。費用がかからず、ご指定のGitHub Pagesで遊べます。すでに有料プランを契約している場合は、Bでも同じように遊べます。
+answer:
+  selected: [A]
+  text: ''
+conclusion: 'GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 5.1, 5.2, Boundary Context'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

@@ -1,0 +1,34 @@
+id: 'Q-02'
+interview: 'tile-merge-puzzle'
+title: 'ゲームを利用する場所（自分のPCか、インターネットへの公開か）'
+status: settled            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: 完成したゲームを、どこで動かして利用するかを決めます。
+
+  今の状態:
+  - 依頼には「Web上で利用できる」とあり、利用する場所は書かれていません。
+  - どちらの場合も、Webブラウザーで画面を開いて遊びます。
+  - インターネットに公開するには、公開先のサービスとそのアカウントが必要です。
+question: |
+  完成したゲームは、どこで動かして利用しますか。
+why: |
+  公開の手順と公開先の準備を、今回の作業に含めるかどうかが決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    自分のPCで起動し、同じPCのブラウザーで遊びます。ほかの人は、インターネット経由では遊べません。
+- id: B
+  recommended: false
+  text: |
+    インターネットに公開し、URLを知っている人がそれぞれ遊べます。公開先の準備が必要です。
+recommendation: |
+  A。公開先を準備しなくても遊べます。インターネットへの公開は、後から別の作業として追加できます。
+answer:
+  selected: [B]
+  text: 'githubpagesなどで遊べるようしてください。'
+conclusion: 'GitHub Pagesなどでインターネットに公開し、URLを知っている人が遊べるようにします。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'brief: Scope, requirements 5.1, 5.2'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

@@ -1,0 +1,12 @@
+# QA index: tile-merge-puzzle
+
+<!-- Made by sdd_qa.py from the question files. Do not edit: change the question's file and run it again. -->
+
+| Question | Status | Decision, or what is being decided | Affects |
+|---|---|---|---|
+| Q-01 | settled | ゲームの名前は「2048」にします。 | brief: Scope, requirements 1.1 |
+| Q-02 | settled | GitHub Pagesなどでインターネットに公開し、URLを知っている人が遊べるようにします。 | brief: Scope, requirements 5.1, 5.2 |
+| Q-03 | settled | 2048のタイルができても何も表示せず、そのまま続けて遊べます。2048を作ることはゲームの目的にしません。 | brief: Scope, requirements 3.3, 3.4 |
+| Q-04 | settled | タイルは、キーボードの矢印キーだけで動かします。画面のボタンと指でなぞる操作は作成しません。 | brief: Scope, requirements 2.1, Boundary Context |
+| Q-05 | settled | スコアの表示、スコアの最高記録の保存と表示、「新しいゲーム」ボタンを追加します。続きからの再開は追加しません。 | brief: Scope, requirements 1.2, 4.1-4.7, Boundary Context |
+| Q-06 | settled | GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。 | brief: Scope, requirements 5.1, 5.2, Boundary Context |
