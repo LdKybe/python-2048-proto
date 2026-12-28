@@ -1,0 +1,10 @@
+# 組み立てたサイト
+/_site/
+
+# npm から取得して展開した Pyodide
+/package/
+*.tgz
+
+# Python
+__pycache__/
+.pytest_cache/

@@ -1,7 +1,7 @@
 # Implementation Plan
 
 - [ ] 1. Foundation: Python のプロジェクト、Lean の確認、モデルの呼び出し
-- [ ] 1.1 Python のプロジェクトとテストの土台を作る
+- [x] 1.1 Python のプロジェクトとテストの土台を作る
   - pytest の設定（`pythonpath` に `src` と `.` を入れ、ゲームのパッケージとサイトの組み立てのスクリプトを import できること、マーク `boundary` の登録）と、空のゲームのパッケージを用意する
   - リポジトリの直下に `.gitignore` を置き、組み立てたサイト（`_site/`）、展開した Pyodide（`package/`）、Pyodide の tarball、`__pycache__/` をコミットしないようにする
   - 依存関係は pytest だけで、Python 3.13 と 3.14 で動く

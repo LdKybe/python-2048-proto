@@ -1,0 +1,17 @@
+[project]
+name = "python2048"
+version = "0.1.0"
+description = "ブラウザーで遊べる、タイルを合体させるパズルゲーム"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = [
+    "boundary: プロセスの起動やファイルの書き込みなど、プロセスの外と実際にやり取りするテスト",
+]
+addopts = "--strict-markers"
