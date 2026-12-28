@@ -1,0 +1,16 @@
+# The wording review of documents and questions (rules/wording-review.md).
+version: 1
+
+review:
+  max_reviews: 2
+  documents: [brief.md, requirements.md, design.md, tasks.md, research.md]
+
+words:
+  - word: 達成の表示
+    instead: 達成したことを知らせる表示
+    why: 名詞のつなぎ方が不自然で、何を表示するのかがはっきりしない
+    allow: []
+  - word: 公開に変更
+    instead: 公開範囲を「公開」に変更
+    why: 省略しすぎていて、リポジトリの公開範囲の設定のことだと伝わりにくい
+    allow: []
