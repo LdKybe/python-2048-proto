@@ -13,7 +13,7 @@ PYODIDE_FILES = [
 ]
 LICENSES = [
     "python-LICENSE.txt", "python-incorporated-software.rst", "zstd-LICENSE.txt",
-    "emscripten-LICENSE.txt", "hacl-LICENSE.txt",
+    "emscripten-LICENSE.txt", "musl-COPYRIGHT.txt", "hacl-LICENSE.txt",
 ]
 
 

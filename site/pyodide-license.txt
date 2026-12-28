@@ -22,6 +22,8 @@ Pyodide には、次のソフトウェアが含まれています。
       licenses/zstd-LICENSE.txt
   - Emscripten 5.0.3 の実行部分（MIT License と University of Illinois/NCSA Open Source License）
       licenses/emscripten-LICENSE.txt
+    Emscripten の C の標準ライブラリーのもとになった musl libc（MIT License）
+      licenses/musl-COPYRIGHT.txt
   - CPython に含まれる HACL*（MIT License）
       licenses/hacl-LICENSE.txt
   - hiwire（Mozilla Public License 2.0、Pyodide のプロジェクトの一部）
@@ -50,6 +52,8 @@ Pyodide includes the following software.
       licenses/zstd-LICENSE.txt
   - The runtime parts of Emscripten 5.0.3 (MIT License and University of Illinois/NCSA Open Source License)
       licenses/emscripten-LICENSE.txt
+    musl libc, on which the C standard library of Emscripten is based (MIT License)
+      licenses/musl-COPYRIGHT.txt
   - HACL*, included in CPython (MIT License)
       licenses/hacl-LICENSE.txt
   - hiwire (Mozilla Public License 2.0, part of the Pyodide project)

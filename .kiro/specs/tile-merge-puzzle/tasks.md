@@ -131,7 +131,7 @@
   - _Interfaces: scripts.build_site.build_
   - _Requirements: 5.4_
 
-- [ ] 4.4 musl libc のライセンス文を加える
+- [x] 4.4 musl libc のライセンス文を加える
   - 設計の「ライセンスの表示」の取得元から musl libc の `COPYRIGHT` を取得し、手を加えずに `site/licenses/musl-COPYRIGHT.txt` に置く。`site/pyodide-license.txt` の日本語と英語のソフトウェアの一覧に、musl libc とこのファイルを加える
   - 組み立てのテストで確かめるライセンスのファイルに、このファイルを加える
   - 完了の条件: 組み立てたサイトの `licenses/` に、設計に挙げた6つのファイルがあり、そのことを組み立てのテストが確かめ、すべてのテストが通る。`musl-COPYRIGHT.txt` が取得元のファイルと同じ内容である
