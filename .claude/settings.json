@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-sdd-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "LdKybe/ai-sdd-plugin"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sdd@ai-sdd-plugin": true
+  }
+}
