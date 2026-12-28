@@ -1,0 +1,34 @@
+id: 'Q-07'
+interview: 'tile-merge-puzzle'
+title: 'ゲームオーバーになったことを画面で知らせるか'
+status: open            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: ゲームオーバーになったときに、そのことを画面に表示するかどうかを決めます。
+
+  今の状態:
+  - 空いているマスがなく、隣り合う同じ数字のタイルもなくなると、ゲームオーバーです。
+  - ゲームオーバーのときに画面に何を表示するかは、まだ決まっていません。
+  - 画面には「新しいゲーム」ボタンがあり、いつでも新しいゲームを始められます（決定済み）。
+question: |
+  ゲームオーバーになったとき、そのことを画面に表示しますか。
+why: |
+  ゲームが終わったことを、遊ぶ人が画面で分かるかどうかが決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    盤面に重ねて「ゲームオーバー」と表示し、終わったことがすぐ分かります。新しいゲームまで盤面が少し見えにくくなります。
+- id: B
+  recommended: false
+  text: |
+    何も表示しません。盤面が動かなくなるだけで、終わったかどうかは遊ぶ人が判断し、「新しいゲーム」ボタンで始め直します。
+recommendation: |
+  A。何も表示しないと、ゲームが終わったのか、押した方向にタイルが動かせなかっただけなのか分かりません。
+answer:
+  selected: []
+  text: ''
+conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

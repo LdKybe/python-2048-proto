@@ -1,4 +1,4 @@
-# QA index: tile-merge-puzzle
+# QA index: 
 
 <!-- Made by sdd_qa.py from the question files. Do not edit: change the question's file and run it again. -->
 
@@ -10,3 +10,4 @@
 | Q-04 | settled | タイルは、キーボードの矢印キーだけで動かします。画面のボタンと指でなぞる操作は作成しません。 | brief: Scope, requirements 2.1, Boundary Context |
 | Q-05 | settled | スコアの表示、スコアの最高記録の保存と表示、「新しいゲーム」ボタンを追加します。続きからの再開は追加しません。 | brief: Scope, requirements 1.2, 4.1-4.7, Boundary Context |
 | Q-06 | settled | GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。 | brief: Scope, requirements 5.1, 5.2, Boundary Context |
+| Q-07 | open | ゲームオーバーになったことを画面で知らせるか |  |
