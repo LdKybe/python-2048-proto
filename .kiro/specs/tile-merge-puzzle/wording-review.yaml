@@ -4,6 +4,6 @@ qa/Q-04.yaml: { hash: 01a23efd8582253f5a0e8f5257e21ccd368dfd9d, reviews: 2, by: 
 qa/Q-05.yaml: { hash: faff92407d8c9dc2e1a6508ef8807bfb6f803fcf, reviews: 2, by: reader }
 qa/Q-01.yaml: { hash: d77a591201963e821bafdd4e61bc76183f0cdcc3, reviews: 2, by: reader }
 qa/Q-06.yaml: { hash: 0563468c9a68fd28992280e163d9bf13c9baac08, reviews: 2, by: reader }
-brief.md: { hash: d8bf30497e2610c55b65e79d35da38da202e984e, reviews: 2, by: reader }
-requirements.md: { hash: 36e4e48ec7c0ac4e91f484dea5536090ba0ec2a1, reviews: 2, by: reader }
-qa/Q-07.yaml: { hash: f70f5b61735e3ca23d1577e55d6319535d8fd3f6, reviews: 2, by: reader }
+brief.md: { hash: 91853e0cb1d7b121fe034ed3c4f6463ae598f5cd, reviews: 2, by: reader }
+requirements.md: { hash: a9c8cbb5ba52002934a7e5624f053b989f124d8b, reviews: 2, by: reader }
+qa/Q-07.yaml: { hash: 1a51dfb83655cc94af909c6a75c409921552a288, reviews: 2, by: reader }

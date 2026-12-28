@@ -10,4 +10,4 @@
 | Q-04 | settled | タイルは、キーボードの矢印キーだけで動かします。画面のボタンと指でなぞる操作は作成しません。 | brief: Scope, requirements 2.1, Boundary Context |
 | Q-05 | settled | スコアの表示、スコアの最高記録の保存と表示、「新しいゲーム」ボタンを追加します。続きからの再開は追加しません。 | brief: Scope, requirements 1.2, 4.1-4.7, Boundary Context |
 | Q-06 | settled | GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。 | brief: Scope, requirements 5.1, 5.2, Boundary Context |
-| Q-07 | settled | ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。 | requirements 3.1 |
+| Q-07 | settled | ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。 | brief: Scope, requirements 3.1, 3.5 |
