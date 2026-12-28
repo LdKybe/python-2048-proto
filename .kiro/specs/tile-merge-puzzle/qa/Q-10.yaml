@@ -1,0 +1,33 @@
+id: 'Q-10'
+interview: 'tile-merge-puzzle'
+title: '証明の確認に使うスクリプトを、自分でもテストするか'
+status: settled            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: Leanの証明が4つの基準を満たすかを確かめるスクリプトに、そのテストも用意するかを決めます。
+
+  今の状態:
+  - 基準はどのプロジェクトでも同じですが、今のプラグインにはこのスクリプトがありません。
+  - そのため、このプロジェクトの中に作りました。証明の確認は合格しています。
+question: |
+  このスクリプト自身のテストを、このプロジェクトに用意しますか。
+why: |
+  テストを用意しない場合は、検証の点検の対象からこのスクリプトを外します。
+choices:
+- id: A
+  recommended: true
+  text: |
+    用意しません。スクリプトは使い続け、プラグインに同じものが入ったら切り替えます。
+- id: B
+  recommended: false
+  text: |
+    用意します。このスクリプトが後で壊れても気付けますが、プラグインに入れば不要になります。
+recommendation: |
+  A。どのプロジェクトでも同じ内容なので、テストはプラグインの側に置くのが合っています。
+answer:
+  selected: [A]
+  text: 'こっちでは、そのスクリプト自身は検証しなくていいよもう。'
+conclusion: '証明の確認に使うスクリプト自身のテストは用意せず、検証の点検の対象から外します。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'design: Testing Strategy, tasks 5.2, .kiro/settings/quality.yaml'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []

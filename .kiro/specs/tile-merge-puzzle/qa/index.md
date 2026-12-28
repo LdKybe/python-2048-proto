@@ -13,3 +13,4 @@
 | Q-07 | settled | ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。 | brief: Scope, requirements 3.1, 3.5 |
 | Q-08 | settled | 画面の一番下に、ライセンスの案内のファイルへの「ライセンス」という小さなリンクを置きます。 | brief: Scope, requirements 5.4, design |
 | Q-09 | settled | ゲームを読み込む部分とキー操作を画面に反映する部分にも自動テストを加え、検証の基準は緩めません。 | design: Testing Strategy, tasks |
+| Q-10 | settled | 証明の確認に使うスクリプト自身のテストは用意せず、検証の点検の対象から外します。 | design: Testing Strategy, tasks 5.2, .kiro/settings/quality.yaml |
