@@ -15,7 +15,7 @@
 ### Non-Goals
 - 画面の方向ボタンと、指でなぞる操作（Q-04）
 - 続きからの再開と、最高記録の引き継ぎ（Q-05）
-- 2048 のタイルを作ったときの達成の表示（Q-03）
+- 2048 のタイルを作ったときに、達成したことを知らせる表示（Q-03）
 - リポジトリの公開範囲の変更と、Pages の設定（ユーザーが行う。Release の手順）
 - 元のゲームのソースコードとスタイルシートの利用
 
@@ -98,13 +98,13 @@ graph TB
 - **Decision**: 画面は `screen.render(view) -> str` が HTML の文字列で返し、`web.py` はそれを `#app` に入れるだけにする。
   - **Why**: 画面に何が出るか（1.1、3.1、3.3、3.4、3.5、4.1、4.3、4.6）を、ブラウザーなしで確かめられる。
   - **Not chosen**: `web.py` で DOM の部品を1つずつ操作する（CPython でテストできない）。
-- **Decision**: 新しいタイル1枚につき、`rng.randrange(空きマスの数)` で位置を、続けて `rng.random()` で数字（0.1 未満なら 4、それ以外は 2）を決める。空きマスは、上の行から、左から順に数える。
-  - **Why**: 比較テストが、置かれたマスから `k` を逆算してモデルの `step` と照らし合わせられる。テストは種を固定した `random.Random` を渡すだけでよい。
+- **Decision**: 新しいタイル1枚につき、`rng.randrange(空きマスの数)` で位置を、続けて `rng.random()` で数字（0.1 未満なら 4、それ以外は 2）を決める。空きマスは、上の行から順に、同じ行の中では左から順に数える。
+  - **Why**: 比較テストが、置かれたマスから、それが何番目の空きマスか（モデルの `k`）を逆算して、モデルの `step` と照らし合わせられる。テストは種を固定した `random.Random` を渡すだけでよい。
   - **Not chosen**: `random.choice` と `random.choices`（呼び出しの中身が Python の版で変わりうる）。
 - **Decision**: 最高記録は localStorage のキー `python2048.best` に、10進数の文字列で保存する。値がない、数字でない、負の数のときは 0 とする。localStorage が使えないときは、ページを開いている間だけ覚えておき、エラーは表示しない。
   - **Why**: 一度公開すると、遊ぶ人のブラウザーに残った値を次の版も読む。形式を単純にしておく。
   - **Not chosen**: JSON での保存（今は値が1つだけ）。Cookie（サーバーに送られる）。
-- **Decision**: 見た目はこのゲーム独自のものにする。暗い紺の背景、青緑から琥珀、珊瑚色へ変わるタイル、ゲーム名を盤面の上の左に、スコアと最高記録と「新しいゲーム」ボタンを盤面の下に置く。スタイルシートは一から書く。
+- **Decision**: 見た目はこのゲーム独自のものにする。暗い紺の背景、数字が大きくなるにつれて青緑から琥珀色、珊瑚色へと色が変わるタイル、ゲーム名を盤面の上の左に、スコアと最高記録と「新しいゲーム」ボタンを盤面の下に置く。スタイルシートは一から書く。
   - **Why**: ブリーフの制約（元のゲームの配色と画面構成をまねない。ソースコードとスタイルは複製しない）。
   - **Not chosen**: 元のゲームの配色（ベージュと茶色、オレンジ系のタイル）と、スコアを盤面の上に並べる構成。
 - **Decision**: ゲームオーバーの後は、矢印キーを受け付けない。「ゲームオーバー」の表示を閉じても、ゲームオーバーのまま（盤面は見えるが動かない）。「新しいゲーム」ボタンで次のゲームを始める（4.6、4.7）。
@@ -117,7 +117,8 @@ graph TB
 
 ### Directory Structure
 ```
-pyproject.toml                  # 新規: pytest の設定（pythonpath = src、マーク boundary）。依存関係は pytest だけ
+pyproject.toml                  # 新規: pytest の設定（pythonpath = src と .、マーク boundary）。依存関係は pytest だけ
+.gitignore                      # 新規: _site/、package/、Pyodide の tarball（*.tgz）、__pycache__/ を除く
 README.md                       # 新規: 遊び方、手元での動かし方、テストと Lean の実行
 src/python2048/
 ├── __init__.py                 # 新規: 空
@@ -230,7 +231,7 @@ stateDiagram-v2
 |-----------|--------------|--------|--------------|--------------------------|-----------|
 | Rules | ルール | 盤面と方向から次の盤面と点数を決める | 2.1–2.6, 3.1, 3.2, 4.2 | なし | Service |
 | Game | 状態 | 1回のゲームの状態と無作為な選択、最高記録 | 1.2–1.4, 2.x, 3.1–3.3, 3.5, 4.x | Rules (P0), Store (P0) | Service, State |
-| Store | 保存 | 最高記録の読み書きの約束 | 4.3–4.5 | なし | Service |
+| Store | 保存 | 最高記録を読み書きするための取り決め（インターフェース） | 4.3–4.5 | なし | Service |
 | Screen | 画面 | View を HTML の文字列にする | 1.1, 3.1, 3.3–3.5, 4.1, 4.3, 4.6 | Game の View (P0) | Service |
 | Web | ブラウザー接続 | キーとボタンを Game に渡し、画面を書き換える | 1.2, 2.1, 3.5, 4.5–4.7, 5.2 | Pyodide (P0), Game, Screen (P0) | — |
 | BuildSite | 公開 | 公開するファイル一式を組み立てる | 5.1–5.3 | Pyodide のファイル (P0) | Service |
@@ -248,7 +249,7 @@ stateDiagram-v2
 | Requirements | 2.1–2.6, 3.1, 3.2, 4.2 |
 
 **Responsibilities & Constraints**
-- 盤面は長さ 16 の `tuple[int, ...]`（上の行から、左から順）。空きは 0。
+- 盤面は長さ 16 の `tuple[int, ...]`（上の行から順に、同じ行の中では左から順）。空きは 0。
 - 乱数、保存、画面を知らない。標準ライブラリだけを使う。
 
 **Contracts**: Service [x] / API [ ] / Event [ ] / Batch [ ] / State [ ]
@@ -328,7 +329,7 @@ class Game:
 
 | Field | Detail |
 |-------|--------|
-| Intent | 最高記録の読み書きの約束と、保存された文字列の読み方 |
+| Intent | 最高記録を読み書きするための取り決め（インターフェース）と、保存された文字列の読み方 |
 | Requirements | 4.3–4.5 |
 
 **Contracts**: Service [x]
@@ -439,12 +440,12 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 
 | Interface | Contract | Status | Fixed value | Calls | Requirements |
 |-----------|----------|--------|-------------|-------|--------------|
-| `python2048.rules.move` | 「Components and Interfaces」の Rules（`move(cells, direction) -> tuple[Cells, int]`）。画面の計算関数として直接呼ぶ（`rules/test-rules.md` の例外） | New | `((-1,) * 16, -1)` | — | 2.1, 2.2, 2.3, 2.4, 4.2 |
+| `python2048.rules.move` | 「Components and Interfaces」の Rules（`move(cells, direction) -> tuple[Cells, int]`）。画面に出す値を計算する関数として、テストから直接呼ぶ（`rules/test-rules.md` の例外） | New | `((-1,) * 16, -1)` | — | 2.1, 2.2, 2.3, 2.4, 4.2 |
 | `python2048.game.Game` | 「Components and Interfaces」の Game（`__init__(rng, store)`、`press`、`new_game`、`close_game_over`、`view` が `View` を返す） | New | どのメソッドも `View(cells=(-1,)*16, score=-1, best=-1, game_over=False, game_over_shown=False)` を返す | `python2048.rules.move` | 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7 |
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
 | `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3 |
 
-- `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、テストの入口にしません。Release の手順で、公開したページを開いて確かめます。
+- `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest の入口にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること）、2つのボタン、最高記録の書き込みと読み込みを確かめます（tasks 4.1 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
 ### Test Boundaries
 
@@ -474,10 +475,10 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 
 ### Lean comparison tests
 - `test_lean_compare.py`（mark `boundary`）: 使った種を出力したうえで、種を変えた 100 回のゲームで、ゲームオーバーまでの各 `press` の結果を、モデルの結果と照らし合わせる。キーは種を固定した乱数で選ぶ。
-  - 盤面が変わった操作: 置かれたマスから `k` を逆算し、`step D k v <前の盤面>` の盤面と点数が `Game` の結果と一致する。
+  - 盤面が変わった操作: 置かれたマスから、それが何番目の空きマスか（モデルの `k`）を逆算し、`step D k v <前の盤面>` の盤面と点数が `Game` の結果と一致する。
   - 盤面が変わらない操作: `step` が元の盤面と 0 点を返す。
   - 各操作の後: `over <盤面>` が `view().game_over` と一致する。
-  - 入力は、合体あり、合体なし、変わらない操作、ゲームオーバーのすべてに届く。テストは届いた種類を数え、どれかが 0 なら失敗する。
+  - 入力には、合体あり、合体なし、変わらない操作、ゲームオーバーのすべての場合が含まれる。テストはそれぞれの場合が起きた回数を数え、どれかが 0 回なら失敗する。
 - Lean の確認: `python scripts/lean_check.py` が終了コード 0。
 
 ## Security Considerations
@@ -532,9 +533,9 @@ def oneTileWhenChanged : Prop :=
     emptyCells (move x d).1 ≠ [] → (step x d k v).1.count = (move x d).1.count + 1
 ```
 
-**ルールを述べているが、条件のない受け入れ条件**
+**ルールを述べているが、対応する Lean の条件がない受け入れ条件**
 - 1.3（開始時の2枚）、1.4（2 と 4 の確率）: 無作為な選択はモデルの外です。`test_game.py` で確かめます。
-- 2.2（同じ数字が2倍の1枚になる）、2.4（端に近いタイルから順に合体）: モデルの `mergeLine` の定義そのものです。言い換えではない条件は書けないため、比較テストで実際のコードと照らし合わせます。
-- 4.4、4.7（最高記録の保存、新しいゲーム）: 状態の入れ替えで、モデルの外です。`test_game.py` で確かめます。
+- 2.2（同じ数字が2倍の1枚になる）、2.4（端に近いタイルから順に合体）: モデルの `mergeLine` の定義そのものです。条件を書いても定義の言い換えにしかならないため、比較テストで実際のコードと照らし合わせます。
+- 4.4、4.7（最高記録の保存、新しいゲーム）: 状態を書き換えるだけの処理で、モデルでは扱いません。`test_game.py` で確かめます。
 
 **証明のない条件**: なし。比較テストは、操作（`move`、`step`、`over`）ごとに「Lean comparison tests」のとおりです。
