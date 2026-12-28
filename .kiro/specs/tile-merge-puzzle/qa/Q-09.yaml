@@ -1,7 +1,7 @@
 id: 'Q-09'
 interview: 'tile-merge-puzzle'
 title: '自動テストで確かめる範囲をどこまでにするか'
-status: open            # open | answered | settled | withdrawn
+status: settled            # open | answered | settled | withdrawn
 select: single          # single | multiple | open (then choices: [])
 background: |
   決めたいこと: プログラムの間違いに気付く自動テストを、どの部分まで用意するかを決めます。
@@ -29,9 +29,9 @@ choices:
 recommendation: |
   B。検証の基準を緩めずに済み、後で壊れたときに気付けます。増える作業はエージェントが行います。
 answer:
-  selected: []
-  text: ''
-conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
-affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+  selected: [B]
+  text: 'それは自動テスト追加してよ。'
+conclusion: 'ゲームを読み込む部分とキー操作を画面に反映する部分にも自動テストを加え、検証の基準は緩めません。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: 'design: Testing Strategy, tasks'            # what the decision changed: 'requirements 2.1', 'design: Data model'
 changed_by: ''         # the number of a later question that replaced this decision
 history: []
