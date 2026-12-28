@@ -1,4 +1,4 @@
-# QA index: tile-merge-puzzle
+# QA index: 
 
 <!-- Made by sdd_qa.py from the question files. Do not edit: change the question's file and run it again. -->
 
@@ -12,3 +12,4 @@
 | Q-06 | settled | GitHub Pagesで公開します。リポジトリは、ユーザー自身が公開に変更します。 | brief: Scope, requirements 5.1, 5.2, Boundary Context |
 | Q-07 | settled | ゲームオーバーになると盤面に重ねて「ゲームオーバー」と表示し、遊ぶ人はその表示を閉じて盤面を見られます。 | brief: Scope, requirements 3.1, 3.5 |
 | Q-08 | settled | 画面の一番下に、ライセンスの案内のファイルへの「ライセンス」という小さなリンクを置きます。 | brief: Scope, requirements 5.4, design |
+| Q-09 | open | 自動テストで確かめる範囲をどこまでにするか |  |

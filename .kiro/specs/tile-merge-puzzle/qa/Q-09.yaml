@@ -1,0 +1,37 @@
+id: 'Q-09'
+interview: 'tile-merge-puzzle'
+title: '自動テストで確かめる範囲をどこまでにするか'
+status: open            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: プログラムの間違いに気付く自動テストを、どの部分まで用意するかを決めます。
+
+  今の状態:
+  - 最終検証で、ゲームの動作に問題は見つかりませんでした。
+  - ゲームのルール、画面の内容、公開用ファイルの作成には、自動テストがあります。
+  - 次の2つは自動テストが足りず、今の検証の基準では不合格です。
+  - 1つは、キー操作などを受け取り、画面に反映する部分です。
+  - もう1つは、ルールの正しさを示す数学的な証明に、不備がないか調べる開発者用のコマンドです。
+  - どちらも、実際に動かして正しく動くことを確かめました。
+question: |
+  自動テストで確かめる範囲を、どこまでにしますか。
+why: |
+  後でプログラムを直したときに、間違いに自動で気付ける範囲と、追加の作業の量が決まります。
+choices:
+- id: A
+  recommended: true
+  text: |
+    2つには自動テストを加えず、なくても合格になるよう検証の基準を緩めます。後で壊れても自動では気付けません。
+- id: B
+  recommended: false
+  text: |
+    2つにも自動テストを加えます。壊れたときに気付けますが、作業と開発に使うツールが増えます。
+recommendation: |
+  A。2つとも小さく、今回の動作は確認済みです。ただし、検証の合格の基準を緩めることになります。
+answer:
+  selected: []
+  text: ''
+conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []
