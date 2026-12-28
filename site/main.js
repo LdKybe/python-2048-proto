@@ -11,16 +11,20 @@ async function fetchFile(path) {
   return response;
 }
 
-async function fetchWhole(fetchOriginal, resource, options) {
+async function fetchWasm(fetchOriginal, resource, options) {
   const response = await fetchOriginal(resource, options);
   if (!response.ok) {
     throw new Error(`${resource}: HTTP ${response.status}`);
   }
-  return new Response(await response.arrayBuffer(), { headers: response.headers });
+  const bytes = await response.arrayBuffer();
+  if (!WebAssembly.validate(bytes)) {
+    throw new Error(`${resource}: このブラウザーでは動かせません`);
+  }
+  return new Response(bytes, { headers: { "Content-Type": "application/wasm" } });
 }
 
-// Pyodide は pyodide.asm.wasm の取得に失敗しても知らせず、loadPyodide が終わらなくなる。
-// 読み込みの間だけ fetch を包み、このファイルを最後まで受け取れなければ、失敗として終わらせる。
+// Pyodide は pyodide.asm.wasm の読み込みに失敗しても知らせず、loadPyodide が終わらなくなる。
+// その間だけ fetch を包み、このファイルを最後まで受け取れないか、動かせなければ、失敗として終わらせる。
 async function loadPyodideOrFail(loadPyodide) {
   const originalFetch = globalThis.fetch;
   try {
@@ -29,7 +33,7 @@ async function loadPyodideOrFail(loadPyodide) {
         if (!String(resource).endsWith(".wasm")) {
           return originalFetch(resource, options);
         }
-        const response = fetchWhole(originalFetch, resource, options);
+        const response = fetchWasm(originalFetch, resource, options);
         response.catch(reject);
         return response;
       };
