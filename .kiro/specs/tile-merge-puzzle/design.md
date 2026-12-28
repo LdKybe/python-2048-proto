@@ -112,6 +112,11 @@ graph TB
   - **Not chosen**: 元のゲームの配色（ベージュと茶色、オレンジ系のタイル）と、スコアを盤面の上に並べる構成。
 - **Decision**: ゲームオーバーの後は、矢印キーを受け付けない。「ゲームオーバー」の表示を閉じても、ゲームオーバーのまま（盤面は見えるが動かない）。「新しいゲーム」ボタンで次のゲームを始める（4.6、4.7）。
   - **Why**: 3.1、3.5 と 4.6、4.7 の組み合わせ。閉じた表示をもう一度出す方法は要件にないため、作らない。
+- **Decision**: `site/main.js` は、Playwright（`@playwright/test` 1.66.1）で本物のブラウザー（Chromium）に組み立てたサイトを開いて確かめ、変異テストは StrykerJS（`@stryker-mutator/core` 10.3.0）の command runner でそのテストを動かして測る（Q-09）。どちらも開発のときだけの依存関係として `package.json` の `devDependencies` に版を固定して書き、`package-lock.json` を入れる。
+  - **Why**: `main.js` はブラウザーのモジュールで、Pyodide を `import` し、`pyodide.asm.wasm` の取得をブラウザーの `fetch` で行う。Node.js では Pyodide が wasm をファイルから読むため、`fetch` を包む部分を通らない。StrykerJS には Playwright 用の test runner がないが、command runner は、選んだ変異の番号を環境変数 `__STRYKER_ACTIVE_MUTANT__` でテストのコマンドに渡す。テストは、ページを開く前に `globalThis.__stryker__ = { activeMutant }` をページに入れ（`page.addInitScript`）、ブラウザーの中の変異を有効にする。この組み合わせで `site/main.js` の 49 個の変異が測れることを、作業用のフォルダーで確かめた（4つのテストで、途中の 24 個までに 14 個が気づかれ、3 個が時間切れ、7 個が残った。テストは1つ約 0.2–2.5 秒。テストの時間の上限を 90 秒にしたときの見込みで、全体は約 20 分）。
+  - **Not chosen**: Node.js で `document` と `fetch` の代わりを置いて動かす（`fetch` を包む部分の本当の動きを確かめられない）。StrykerJS の jest、mocha、vitest の runner（ブラウザーで動かせない）。Playwright のカバレッジの集計（変換の道具がもう1つ要る）。
+- **Decision**: Lean の確認のスクリプト `scripts/lean_check.py` そのものは、テストで確かめない（Q-10）。スクリプトは変えずに使い続け、本物の `lean/` に対して動かして終了コード 0 になることを、これまでどおり検証に含める。`.kiro/settings/quality.yaml` で、このファイルだけを変異テストとカバレッジの対象から外す（「Testing Strategy」の「Quality settings」）。
+  - **Why**: ユーザーの決定（「こっちでは、そのスクリプト自身は検証しなくていいよもう。」）。
 - **Decision**: ページを読み込んでいる間は「読み込み中…」と表示し、読み込みに失敗したら「読み込めませんでした。ページを開き直してください。」と表示する。
   - **Why**: Pyodide の読み込み（約 13 MB）の間、画面が空のままにならないようにする。
   - **Not chosen**: 何も表示しない（壊れているように見える）。
@@ -121,8 +126,13 @@ graph TB
 ### Directory Structure
 ```
 pyproject.toml                  # 新規: pytest の設定（pythonpath = src と .、マーク boundary）。依存関係は pytest だけ
-.gitignore                      # 新規: _site/、package/、Pyodide の tarball（*.tgz）、__pycache__/、.pytest_cache/ を除く
-README.md                       # 新規: 遊び方、手元での動かし方、テストと Lean の実行
+.gitignore                      # 新規: _site/、package/、Pyodide の tarball（*.tgz）、__pycache__/、.pytest_cache/、node_modules/、test-results/、playwright-report/、reports/、.stryker-tmp/、_site_test/ を除く
+README.md                       # 新規: 遊び方、手元での動かし方、テスト（pytest、ブラウザーのテスト、変異テスト）と Lean の実行
+package.json                    # 新規: 開発のときだけの依存関係（@playwright/test 1.66.1、@stryker-mutator/core 10.3.0。版を固定）と、スクリプト test:browser、test:mutation。"private": true
+package-lock.json               # 新規: npm install で作る
+playwright.config.mjs           # 新規: testDir tests/browser、globalSetup、1つのテストの時間の上限 15 秒、環境変数 CHROME_PATH があればそのブラウザーを使う
+stryker.config.mjs              # 新規: mutate site/main.js、testRunner command（npx playwright test）、coverageAnalysis off、レポートは reports/mutation/
+.kiro/settings/quality.yaml     # 新規: 「Testing Strategy」の「Quality settings」の内容
 src/python2048/
 ├── __init__.py                 # 新規: 空
 ├── rules.py                    # 新規: Direction、move、is_game_over、empty_cells（純粋関数）
@@ -148,8 +158,11 @@ tests/
 ├── test_screen.py              # 新規: render の内容
 ├── test_build_site.py          # 新規: build の出力（boundary）
 ├── test_web.py                 # 新規: web.main を、ページの最小限の代わり（`js` と `pyodide.ffi`）で動かす
-├── test_lean_check.py          # 新規: lean_check.main を、テストの `run` と一時フォルダーのモデルで動かす
-└── test_lean_compare.py        # 新規: Game とモデルの比較（boundary）
+├── test_lean_compare.py        # 新規: Game とモデルの比較（boundary）
+└── browser/                    # 新規: site/main.js のブラウザーのテスト（Playwright。pytest は集めない）
+    ├── global-setup.mjs        # 組み立ての `python scripts/build_site.py --pyodide ${PYODIDE_DIR:-package} --out _site_test` を動かす
+    ├── server.mjs              # _site_test を配る HTTP サーバー。テストごとに応答を切り替える
+    └── main.spec.mjs           # 読み込みと失敗の表示のテスト
 lean/                           # 作成済み: Lean のモデル TileMerge（Defs、Statements、Proofs、Oracle、README）
 ```
 
@@ -414,13 +427,15 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - 手順: checkout → Python 3.14 → `pip install "pytest>=9,<10"` → `pytest --ignore=tests/test_lean_compare.py` → `npm pack pyodide@314.0.8` を展開 → `python scripts/build_site.py --pyodide package --out _site` → `actions/configure-pages` → `actions/upload-pages-artifact`（`_site`）→ `actions/deploy-pages`。
 - 権限: `pages: write`、`id-token: write`、`contents: read`。同時に1つだけ動かす（`concurrency: pages`）。
 - 比較テストは Lean が要るため、ワークフローでは動かさない。
+- 組み立ての後、公開の前に、`actions/setup-node` → npm ci → `npx playwright install --with-deps chromium` → `npm run test:browser`（`PYODIDE_DIR=package`） を動かす。ブラウザーのテストは公開するページの読み込みを確かめるもので、10 秒ほどで終わる（ブラウザーの取得を含めて 1–2 分）。失敗したら公開しない。
+- 変異テスト（`npm run test:mutation`）は、手で動かすだけにする。1回に約 20 分かかり、公開のたびに要るものではないため。
+- ブラウザーのテストと変異テストの道具は `node_modules/` にだけ入り、組み立ては `site/`、`src/python2048/`、Pyodide のファイルだけを写すので、公開するサイトには入らない（`test_build_site.py` が出力のファイルの一覧を確かめる）。
 
 ### 検証
 
 #### Oracle と LeanCheck（summary）
 - `tests/lean_oracle.py`: `Oracle` クラス。`lean/.lake/build/bin/tilemerge-oracle` を1つ起動し、1行ずつ問い合わせる（`move`、`step`、`over`、`lean/Models/TileMerge/README.md` の形式）。実行ファイルがないときは、テストを失敗させる（飛ばさない）。
 - `scripts/lean_check.py`: `lean/` で `lake build` を動かし、`Defs.lean`、`Statements.lean`、`Proofs.lean` に `sorry`、`axiom`、`native_decide`、`unsafe`、`partial` がないこと、`Statements.lean` の条件ごとに `<name>_proved` があること、`#print axioms` が `propext`、`Classical.choice`、`Quot.sound` だけであることを確かめる。すべて満たせば終了コード 0。
-  - `main(lean_dir: Path = LEAN_DIR, run=subprocess.run) -> int`: `lean_dir` は確かめる Lean のプロジェクトのフォルダー、`run` は `lake` の起動に使う関数（`subprocess.run` と同じ引数）。どちらも、テストが一時フォルダーのモデルとテストの `run` に置き換えるための引数（コードの小さな変更。タスク 5.2）。`lake` は `PATH` か `~/.elan/bin/lake` で探し、ないときは「NG: lake がありません。…」を出して 1 を返す。`lake build` が失敗したら、その NG を出して 1。ほかの問題（禁止された語は `<ファイル>:<行>: 禁止された語 <語>`、条件がない、証明の確認の失敗、証明がない、許されていない公理）は、すべて `NG: …` の行に出して 1。問題がなければ、条件ごとに公理を出し、「OK: Lean の確認を通りました。」で 0。コマンドは `sys.exit(main())`。
 
 ## Data Models
 
@@ -477,12 +492,12 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | `python2048.rules.move` | 「Components and Interfaces」の Rules（`move(cells, direction) -> tuple[Cells, int]`）。画面に出す値を計算する関数として、テストから直接呼ぶ（`rules/test-rules.md` の例外） | New | `((-1,) * 16, -1)` | — | 2.1, 2.2, 2.3, 2.4, 4.2 |
 | `python2048.game.Game` | 「Components and Interfaces」の Game（`__init__(rng, store)`、`press`、`new_game`、`close_game_over`、`view` が `View` を返す） | New | どのメソッドも `View(cells=(-1,)*16, score=-1, best=-1, game_over=False, game_over_shown=False)` を返す | `python2048.rules.move` | 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7 |
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
+| `site/main.js` | `index.html` が読み込むモジュール。ページを開くと、「Web（summary）」のとおりに Pyodide とゲームのファイルを読み込んで `python2048.web.main` を呼ぶ。失敗すると `#app` に「読み込めませんでした。ページを開き直してください。」を出し、`console.error` で内容を出す。`loadPyodide` の後は `fetch` を元に戻す | Existing | — | `python2048.web.main`（Pyodide の中で） | 1.2, 5.2 |
 | `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3, 5.4 |
 | `scripts.build_site.main` | 組み立てのコマンドが引数を渡す関数（`main() -> None`）。`sys.argv` の `--pyodide <dir>` と `--out <dir>`（どちらも必須）を読み、`build(out, pyodide)` を呼んで、標準出力に `<out> に <置いたファイルの数> 個のファイルを置きました。` を出す。どちらかの引数がないときは、足りない引数の名前を標準エラーに出して `SystemExit`（コード 2）になり、何も書かない | Existing | — | `scripts.build_site.build` | 5.1 |
 | `python2048.web.main` | 「Web（summary）」の `web.main(rng=None)`。`js.document` の `#app` に描画し、`document` の `keydown` と `#app` の `click` を受け付け、最高記録を `js.localStorage` に読み書きする | Extended | —（加える `rng` は Game に渡すだけで、新しい振る舞いがないため、固定値を返す形の段階はない） | `python2048.game.Game`、`python2048.screen.render` | 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7 |
-| `scripts.lean_check.main` | 「Oracle と LeanCheck（summary）」の `main(lean_dir, run) -> int`。終了コードと、標準出力の `NG: …`、条件ごとの公理、`OK: …` の行 | Extended | —（加える引数は境界を置き換えるだけで、新しい振る舞いがないため、固定値を返す形の段階はない） | — | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
 
-- `site/main.js` はブラウザーの中でしか動かないため、pytest の対象にしません（ブラウザーでのテストは Q-09 で決める）。`web.py` は、`tests/test_web.py` が、ページの最小限の代わりを `sys.modules` の `js` と `pyodide.ffi` に入れて、CPython で `web.main` を呼びます（「Test Boundaries」）。実装のときには、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
+- `site/main.js` は、ブラウザーのテスト（`tests/browser/`、Playwright）が、組み立てたサイトを本物のブラウザーで開いて確かめます（Q-09）。pytest の対象にはしません。`web.py` は、`tests/test_web.py` が、ページの最小限の代わりを `sys.modules` の `js` と `pyodide.ffi` に入れて、CPython で `web.main` を呼びます（「Test Boundaries」）。実装のときには、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること。Alt、Ctrl、Meta を押したままの矢印キーでは、盤面が変わらず `preventDefault` も呼ばれないこと）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 と 4.5 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
 ### Test Boundaries
 
@@ -492,9 +507,9 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | Writing a file（`build(out_dir, pyodide_dir)` が `out_dir` に書く） | `tests/test_build_site.py` の2つのテスト（mark `boundary`）が、一時フォルダーに組み立てて読み返す。`build` を直接呼ぶものと、`main` を同じプロセスで呼ぶもの（`main` は `build` を通して実際に書き、その書き込みを置き換える手段はない） | なし（ほかの `build` と `main` のテストは、何かを書く前に失敗する場合だけを確かめる） | 5.1, 5.2, 5.3 |
 | Starting a process（組み立てのコマンド `python scripts/build_site.py` をプロセスとして起動する。公開のワークフローがこうして動かす） | `tests/test_build_site.py` の1つのテスト（mark `boundary`）が、一時フォルダーを引数にしてコマンドを起動し、終了コード 0 と標準出力の文を確かめる | ほかのテストは、`sys.argv` を差し替えて、同じプロセスで `main` を呼ぶ | 5.1 |
 | Writing a file（最高記録の保存。`Game` の引数 `store: BestScoreStore`。ブラウザーでは localStorage） | none: localStorage はブラウザーの中にしかない。Release の手順で、ページを開き直して確かめる | `python2048.store.MemoryStore` | 4.3, 4.4, 4.5 |
-| ブラウザーのページ（`web.py` が import する `js` の `document`、`#app`、イベント、`localStorage` と、`pyodide.ffi` の `create_proxy`、`JsException`。localStorage は Writing a file にあたる。ページそのものは画面で、Python にはページがないため、画面の部品をテストのプロセスで動かすための代わりを置く） | none in pytest: 本物は Pyodide とブラウザーの中にしかない。タスク 4.1 の Node.js の Pyodide での確認と、Release の手順で確かめる | `tests/test_web.py` の最小限の代わり: `getElementById("app")` だけが要素を返す `document`、受け付けた関数を種類ごとに覚える `addEventListener`（`create_proxy` を通っていない関数は、本物の Pyodide と同じく受け付けない）、`preventDefault` の呼び出しを数えるイベント、`getItem` と `setItem` を記録し、値がないときは `None` でない値（本物の `null` にあたる）を返し、例外を投げるようにもできる `localStorage`、`localStorage` そのものがない `js` | 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7 |
-| Starting a process（`lean_check.main` の引数 `run`。`lake build` と `lake env lean --stdin`） | none in pytest: Lean がない環境（公開のワークフロー）でも通るテストにするため。本物の起動は、Lean の確認そのもの（`python scripts/lean_check.py` を本物の `lean/` で動かす。Lean comparison tests の最後の項目）が行う | テストの `run`: 呼び出しの引数（コマンド、`cwd`、`input`、`capture_output`、`text`、`encoding`）を記録し、決めた終了コードと、本物と同じ形の `#print axioms` の出力（`'TileMerge.<name>_proved' depends on axioms: [...]` と `does not depend on any axioms`）を返す | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
-| Starting a process（テストが `python scripts/lean_check.py` をコマンドとして起動） | `tests/test_lean_check.py` の1つのテスト（mark `boundary`）が、`PATH` と `HOME` を空の一時フォルダーにして起動し、lake がないことの NG と終了コード 1 を確かめる（Lean は要らない） | ほかのテストは、同じプロセスで `main` を呼ぶ | 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2 |
+| ブラウザーのページ（`web.py` が import する `js` の `document`、`#app`、イベント、`localStorage` と、`pyodide.ffi` の `create_proxy`、`JsException`。localStorage は Writing a file にあたる。ページそのものは画面で、Python にはページがないため、画面の部品をテストのプロセスで動かすための代わりを置く） | none in pytest: 本物は Pyodide とブラウザーの中にしかない。タスク 4.1 の Node.js の Pyodide での確認と、Release の手順で確かめる | `tests/test_web.py` の最小限の代わり: `getElementById("app")` だけが要素を返す `document`、受け付けた関数を種類ごとに覚える `addEventListener`（`create_proxy` を通っていない関数は、本物の Pyodide と同じく受け付けない）、`preventDefault` の呼び出しを数えるイベント、`setItem` を記録し、値がないときは `None` でない値（本物の `null` にあたる）を返し、例外を投げるようにもできる `localStorage`（読むキーは、別のキーに値を置くと最高記録 0 で始まることで確かめる）、`localStorage` そのものがない `js` | 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7 |
+| Network and HTTP ports（ページが `site/main.js` の `fetch` と Pyodide で、組み立てたサイトをテストの HTTP サーバーから取得する） | ブラウザーのテストのすべて（Playwright のタグ `@boundary`）。ブラウザーの中のコードは、本物のページとして開くほかに動かす手段がない | テストのサーバー（`tests/browser/server.mjs`）の応答の切り替え: 指定したファイルを 404 にする、`.wasm` を HTTP 500 にする、`.wasm` の `Content-Length` を送ってから中身の途中で接続を切る、`.wasm` に wasm でない中身を返す、`.wasm` の応答をテストが許すまで止める | 1.2, 5.2 |
+| Starting a process（Playwright がブラウザーを起動する。global setup が `python scripts/build_site.py` を起動して `_site_test` に書く） | ブラウザーのテストのすべて | なし | 1.2, 5.2 |
 
 ### What verifies each criterion
 - **1.1** `render`: 出力にゲーム名「python2048」がある（`test_screen.py`）。
@@ -526,8 +541,47 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - Lean の確認: `python scripts/lean_check.py` が終了コード 0。
 
 ### Tests of the browser connection and the Lean check
+- Lean の確認のスクリプトそのもののテストは作らない（Q-10）。Lean の確認は、本物の `lean/` で `python scripts/lean_check.py` を動かして確かめる（「Lean comparison tests」の最後の項目）。
+- **1.2, 5.2** `site/main.js`（`tests/browser/main.spec.mjs`、Chromium、`_site_test` をテストのサーバーで配る）: 各テストは、ページを開く前の `fetch` を覚えておき、終わりに `globalThis.fetch` がそれと同じであることを確かめる。
+  - 開始: `.wasm` の応答を止めている間は `#app` に「読み込み中…」があり、許すと `#app` に「python2048」と2枚のタイルが出て、矢印キーで盤面が変わる。`console.error` は出ない。
+  - 失敗の表示: 次のそれぞれで、`#app` に「読み込めませんでした。ページを開き直してください。」が出て、`console.error` が出る。`pyodide/pyodide.mjs` が 404。`python2048/manifest.json` が 404。ゲームのファイルの1つ（`python2048/rules.py`）が 404。`.wasm` が HTTP 500。`.wasm` の中身の途中で接続が切れる。`.wasm` の中身が wasm でない。どれも 15 秒の上限より前に表示が出る（`loadPyodide` が終わらないまま止まらない）。
 - **1.2, 2.1, 3.5, 4.3–4.7** `web.main`（`test_web.py`、種を固定した `rng`）: 呼んだ直後に `#app` にゲーム名と2枚のタイルが入る。矢印キーで盤面が書き換わり `preventDefault` が1回呼ばれる。矢印以外のキーと、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、`#app` が変わらず `preventDefault` も呼ばれない。`data-action` が `new-game` と `close` の要素の `click` がゲームに渡り（ゲームオーバーまで進めて「閉じる」を押すと表示が消える）、`data-action` のない要素の `click` では何も変わらない。`localStorage` の `python2048.best` に `"1200"` があると最高記録 1200 で始まり、`null` にあたる値や読めない値では 0。スコアが最高記録を超えると `setItem("python2048.best", <スコア>)` が呼ばれる。`getItem` と `setItem` が例外を投げるときと、`js` に `localStorage` がないときも、ゲームが始まり、矢印キーを受け付け、例外は外に出ない。
-- **2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2** `lean_check.main`（`test_lean_check.py`、一時フォルダーに書いた `Defs.lean`、`Statements.lean`、`Proofs.lean` と、テストの `run`）: すべて満たすと 0 と「OK: …」と条件ごとの公理（公理がない証明は「公理なし」）。`run` に渡る入力に、条件ごとの `example : <name> := <name>_proved` と `#print axioms <name>_proved` があり、`cwd` が `lean_dir`。`PATH` と `HOME` に lake がないと、`run` を呼ばずに lake がないことの NG と 1。lake が `PATH` にあるときと `~/.elan/bin/lake` にあるときは、それを使う。`lake build` が失敗すると、その NG と 1 で、その後の確認はしない。禁止された5つの語のそれぞれが3つのファイルのそれぞれにあると、`<ファイル>:<行>: 禁止された語 <語>` の NG と 1（長い名前の一部の語は数えない）。条件がない、証明の確認が 0 以外で終わる（出力を NG に含める）、証明がない（「証明なし」）、許されていない公理がある（その名前）のそれぞれで、NG と 1。
+
+### Quality settings
+`.kiro/settings/quality.yaml` は、次の内容にする（タスク 4.8 で作る）。範囲、しきい値、上限、規則は、プラグインの既定のままにする。`targets` を書くのは、`site/main.js` の変異テストに StrykerJS を使うことと、`scripts/lean_check.py` を外すこと（Q-10）を決めるためだけ。
+
+```yaml
+version: 1
+coverage:
+  task: none
+  final: all
+  threshold: 90
+mutation:
+  task: none
+  final: diff
+function_size:
+  complexity: 10
+  statements: 50
+  arguments: 5
+  nesting: 5
+rules:
+  exclusion_reason: true
+  lint_suppression: true
+  loosened_settings: true
+  function_size_tool: true
+targets:
+  - name: python
+    root: .
+    include: ['src/**/*.py', 'scripts/**/*.py']
+    exclude: ['scripts/lean_check.py']   # Q-10: Lean の確認のスクリプトそのものは確かめない。本物の lean/ で動かして確かめる
+  - name: site
+    root: .
+    include: ['site/main.js']
+    exclude: []
+    mutation: [npx, stryker, run]
+```
+- `python` の変異テストは、`mutation` を書かないので、プラグインの `scripts/sdd_mutate.py` で測る。カバレッジは、どちらの対象も、`coverage` を書かないので、`rules/quality.md` の順で測る。`site/main.js` はブラウザーだけが動かすコードで、ブラウザーのテストはカバレッジを出さないため、「測っていない」として、それを動かすブラウザーのテストの名前を挙げる。
+- `scripts/lean_check.py` は、変異テストとカバレッジの両方から外れる。Q-10 はスクリプトそのものをテストで確かめないという決定で、テストがないファイルのカバレッジを測っても 0% になるだけのため。ほかのファイルは外さない。
 
 ## Security Considerations
 - 画面に出す値は数字だけですが、`render` は `html.escape` を通します。

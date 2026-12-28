@@ -97,7 +97,7 @@
   - _Interfaces: python2048.game.Game_
   - _Requirements: 1.3, 3.1, 3.2, 3.3, 3.5, 4.3, 4.4, 4.5, 4.7_
 
-- [x] 4. Integration: ブラウザーとの接続と公開
+- [ ] 4. Integration: ブラウザーとの接続と公開
   - _Reviewed: 316d9d6_
 - [x] 4.1 ブラウザーでゲームを動かす
   - ページの枠、Pyodide を読み込んでゲームのファイルを置くスクリプト、キーとボタンをゲームに渡して画面を書き換える接続、localStorage を使う保存先を作る
@@ -164,7 +164,19 @@
   - _Interfaces: python2048.web.main_
   - _Requirements: 1.2, 2.1, 3.5, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 5. Validation: モデルとの比較
+- [ ] 4.8 ゲームの読み込みのブラウザーのテストを作る
+  - 設計の File Structure Plan のとおりに、`package.json`（`@playwright/test` 1.66.1 と `@stryker-mutator/core` 10.3.0 を開発のときだけの依存関係として版を固定）、`package-lock.json`、`playwright.config.mjs`、`stryker.config.mjs`、`tests/browser/` を作り、`.gitignore` に設計に挙げたフォルダーを加える。`site/main.js` は変えない
+  - 確かめる内容は、設計の「Tests of the browser connection and the Lean check」の `site/main.js` の項目。テストは、ページを開く前に、環境変数 `__STRYKER_ACTIVE_MUTANT__` の値を `globalThis.__stryker__.activeMutant` としてページに入れる
+  - 公開のワークフローに、設計の「Workflow」のとおりにブラウザーのテストを加える。変異テストは加えない
+  - README に、ブラウザーのテストと変異テストの動かし方（`npm ci`、`npx playwright install chromium` か環境変数 `CHROME_PATH`、`PYODIDE_DIR`、`npm run test:browser`、`npm run test:mutation` とレポートの場所）を書く
+  - 設計の「Quality settings」の内容のとおりに `.kiro/settings/quality.yaml` を作る
+  - `main.js` はすでに動くので、テストは最初から通る。そのため、コードを少しずつ書き換えた変異で、テストが失敗することを確かめる
+  - 完了の条件: `npm run test:browser` のすべてのテストが通り、pytest のすべてのテストが通る。`npm run test:mutation` で、`site/main.js` の振る舞いを変える変異がすべて、テストの失敗か時間切れで気づかれる。気づかれずに残る変異は、それぞれ等価である理由を1文で報告に書く。組み立てたサイトに、ブラウザーのテストと変異テストの道具のファイルがない
+  - _Boundary: Web (site/main.js のテストだけ), tests/browser/, package.json, package-lock.json, playwright.config.mjs, stryker.config.mjs, .gitignore, Workflow, README.md, .kiro/settings/quality.yaml_
+  - _Interfaces: site/main.js_
+  - _Requirements: 1.2, 5.2_
+
+- [x] 5. Validation: モデルとの比較
   - _Reviewed: 90c7e79_
 - [x] 5.1 ゲームとモデルを比べるテストを作る
   - モデルの関数ごとに、比較テストを1つずつ作る: 移動（新しいタイルを除いた盤面と点数）、新しいタイルを置く1手（置かれたマスから選択を逆算）、ゲームオーバーの判定
@@ -174,15 +186,6 @@
   - _Interfaces: python2048.game.Game_
   - _Depends: 1.3_
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 4.2_
-
-- [ ] 5.2 Lean の確認のテストを作る
-  - `lean_check.main` に、確かめるフォルダー `lean_dir`（省くと `lean/`）と、`lake` の起動に使う関数 `run`（省くと `subprocess.run`）の引数を加える。ほかの振る舞いは変えない
-  - `tests/test_lean_check.py` に、一時フォルダーに書いた小さなモデルのファイルと、設計の「Test Boundaries」のとおりのテストの `run` で `main` を呼ぶテストを加える。確かめる内容は、設計の「Tests of the browser connection and the Lean check」の `lean_check.main` の項目。`PATH` と `HOME` を空の一時フォルダーにしてコマンドとして起動するテストを1つ（mark `boundary`）加える
-  - 本物の `lean/` で `python scripts/lean_check.py` が、これまでどおり終了コード 0 で終わることも確かめる
-  - 完了の条件: すべてのテストが通り、本物の `lean/` での Lean の確認が終了コード 0 で終わる。プラグインの `scripts/sdd_mutate.py` を、`--tests "python -m pytest --ignore=tests/test_lean_compare.py"` と `scripts/lean_check.py` で動かすと、振る舞いを変える壊し方がすべて気づかれる。気づかれずに残る壊し方は、それぞれ等価である理由を1文で報告に書く
-  - _Boundary: LeanCheck, tests/test_lean_check.py_
-  - _Interfaces: scripts.lean_check.main_
-  - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 4.2_
 
 ## Release
 
