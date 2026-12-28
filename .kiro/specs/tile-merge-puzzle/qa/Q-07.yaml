@@ -1,0 +1,38 @@
+id: 'Q-07'
+interview: 'tile-merge-puzzle'
+title: 'ゲームの名前を何にするか（「2048」以外）'
+status: open            # open | answered | settled | withdrawn
+select: single          # single | multiple | open (then choices: [])
+background: |
+  決めたいこと: 画面に表示するゲームの名前を、「2048」以外から決めます。
+
+  今の状態:
+  - 数字のタイルを滑らせて同じ数字を合体させるルールは、元の「2048」と同じにします。
+  - 既存のゲーム「2048」の名前と見た目は、使わないことに決まりました。
+  - 見た目（配色と画面構成）は独自のものにし、要件の承認時に確認していただきます。
+question: |
+  ゲームの名前を何にしますか。
+why: |
+  ゲームの画面とブラウザーのタブに表示する名前が決まります。
+choices:
+- id: A
+  recommended: false
+  text: |
+    「Merge Tiles」。英語の短い名前です。英語に慣れていない人には意味が伝わりにくいことがあります。
+- id: B
+  recommended: true
+  text: |
+    「タイル合体パズル」。遊び方が名前から分かります。少し長い名前です。
+- id: C
+  recommended: false
+  text: |
+    ご自身で付けた名前。名前を考えていただく必要があります。名前を書いて回答してください。
+recommendation: |
+  B。日本語で遊ぶ人に、名前から遊び方が伝わります。
+answer:
+  selected: []
+  text: ''
+conclusion: ''         # when settled: the decision, in one sentence that stands alone (the line of index.md)
+affects: ''            # what the decision changed: 'requirements 2.1', 'design: Data model'
+changed_by: ''         # the number of a later question that replaced this decision
+history: []
