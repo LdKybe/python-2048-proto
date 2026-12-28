@@ -45,6 +45,8 @@ def main() -> None:
         app.innerHTML = render(view)
 
     def on_keydown(event) -> None:
+        if event.altKey or event.ctrlKey or event.metaKey:
+            return  # Alt+← で戻るなど、ブラウザーの操作を妨げない
         if event.key in ARROW_KEYS:
             event.preventDefault()  # ページをスクロールさせない
             show(game.press(event.key))
