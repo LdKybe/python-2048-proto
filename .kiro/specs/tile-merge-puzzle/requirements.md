@@ -79,6 +79,7 @@ _Baseline: game-2048 new_
 1. The python2048 shall GitHub Pagesで公開される (Q-02, Q-06)
 2. When 公開先のURLがブラウザーで開かれたとき, the python2048 shall そのブラウザーの中で遊べる状態になる (brief, Q-02, Q-06)
 3. The python2048 shall タイルの移動、合体、スコアの計算、ゲームオーバーの判定を、Pythonで書かれたプログラムで行う (brief)
+4. The python2048 shall 画面の一番下に、ライセンスの案内のファイルへの「ライセンス」という小さなリンクを置く (Q-08)
 
 ## Behavior Removals
 - none

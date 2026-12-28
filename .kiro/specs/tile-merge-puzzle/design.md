@@ -131,7 +131,7 @@ src/python2048/
 ├── screen.py                   # 新規: render(view) -> str（HTML の文字列）
 └── web.py                      # 新規: Pyodide だけで動くブラウザー接続（LocalStorageStore、main）
 site/
-├── index.html                  # 新規: ページの枠（#app、読み込み中の表示、main.js の読み込み）
+├── index.html                  # 新規: ページの枠（#app、読み込み中の表示、main.js の読み込み、#app の外の一番下にライセンスへのリンク）
 ├── style.css                   # 新規: 独自の配色と配置
 ├── main.js                     # 新規: Pyodide を読み込み、python2048 のファイルを置き、web.main() を呼ぶ
 ├── pyodide-license.txt         # 新規: Pyodide とそれに含まれるソフトウェアのライセンスの説明（Data Models の「ライセンスの表示」）
@@ -161,7 +161,7 @@ lean/                           # 作成済み: Lean のモデル TileMerge（De
 | Game | `src/python2048/game.py` | 1.2–1.4, 2.1–2.6, 3.1–3.3, 3.5, 4.1–4.7 |
 | Store | `src/python2048/store.py` | 4.3–4.5 |
 | Screen | `src/python2048/screen.py`、`site/style.css` | 1.1, 3.1, 3.3–3.5, 4.1, 4.3, 4.6 |
-| Web | `src/python2048/web.py`、`site/main.js`、`site/index.html` | 1.2, 2.1, 3.5, 4.5, 4.6, 4.7, 5.2, 5.3 |
+| Web | `src/python2048/web.py`、`site/main.js`、`site/index.html` | 1.2, 2.1, 3.5, 4.5, 4.6, 4.7, 5.2, 5.3, 5.4 |
 | BuildSite | `scripts/build_site.py` | 5.1–5.3 |
 | Workflow | `.github/workflows/pages.yml` | 5.1, 5.2 |
 | Oracle | `lean/Models/TileMerge/Oracle.lean`、`tests/lean_oracle.py` | 2.1–2.6, 3.1, 3.2, 4.2 |
@@ -229,6 +229,7 @@ stateDiagram-v2
 | 5.1 | GitHub Pages で公開 | BuildSite, Workflow | `build` | — |
 | 5.2 | URL を開くと遊べる | BuildSite, Web | `build` | — |
 | 5.3 | ルールは Python | Rules, Game, BuildSite | `build` | — |
+| 5.4 | 一番下の「ライセンス」のリンク | Web（`site/index.html`）、Screen（`site/style.css`） | `build` | — |
 
 ## Components and Interfaces
 
@@ -238,7 +239,7 @@ stateDiagram-v2
 | Game | 状態 | 1回のゲームの状態と無作為な選択、最高記録 | 1.2–1.4, 2.x, 3.1–3.3, 3.5, 4.x | Rules (P0), Store (P0) | Service, State |
 | Store | 保存 | 最高記録を読み書きするための取り決め（インターフェース） | 4.3–4.5 | なし | Service |
 | Screen | 画面 | View を HTML の文字列にする | 1.1, 3.1, 3.3–3.5, 4.1, 4.3, 4.6 | Game の View (P0) | Service |
-| Web | ブラウザー接続 | キーとボタンを Game に渡し、画面を書き換える | 1.2, 2.1, 3.5, 4.5–4.7, 5.2 | Pyodide (P0), Game, Screen (P0) | — |
+| Web | ブラウザー接続 | キーとボタンを Game に渡し、画面を書き換える。ページの枠とライセンスへのリンク | 1.2, 2.1, 3.5, 4.5–4.7, 5.2, 5.4 | Pyodide (P0), Game, Screen (P0) | — |
 | BuildSite | 公開 | 公開するファイル一式を組み立てる | 5.1–5.3 | Pyodide のファイル (P0) | Service |
 | Workflow | 公開 | テスト、組み立て、Pages への公開 | 5.1, 5.2 | GitHub Actions (P0), npm (P1) | Batch |
 | Oracle | 検証 | モデルの結果を返す実行ファイルと、その呼び出し | 2.x, 3.1, 3.2, 4.2 | Lean 4.37.1 (P0) | Service |
@@ -369,12 +370,14 @@ class MemoryStore:
 - タイルの色（文字色）: 2 `#5eead4`（`#0f172a`）、4 `#2dd4bf`、8 `#14b8a6`、16 `#0ea5e9`（`#f8fafc`）、32 `#6366f1`、64 `#8b5cf6`、128 `#f59e0b`（`#0f172a`）、256 `#f97316`、512 `#fb7185`、1024 `#f43f5e`（`#f8fafc`）、2048 `#e11d48`、`vbig` `#be123c`。
 - 配置: 縦に並べる。上にゲーム名（左寄せ、太字）、中央に盤面（最大幅 420px、画面が狭いときは画面の幅に合わせる）、盤面の下にスコアと最高記録の2つの箱を横に並べ、その右に「新しいゲーム」ボタン。
 - 「ゲームオーバー」の表示は、盤面の上に半透明の紺（`rgba(20, 33, 61, 0.85)`）を重ね、中央に文字と「閉じる」ボタンを置く。
+- 画面の一番下の「ライセンス」のリンク（`footer.site-footer a`）: 小さな文字（0.75rem）、灰色（`#94a3b8`）、中央寄せ。
 - 元のゲームのスタイルシートは使わない。
 
 #### Web（summary）
 - `web.main()`: `Game(random.Random(), LocalStorageStore())` を作り、`#app` に `render(game.view())` を入れる。
   - `keydown`: `ARROW_KEYS` のキーならページのスクロールを止めて（`preventDefault`）`press` を呼び、画面を書き換える。
   - `#app` の `click`: 押された要素の `data-action` が `new-game` なら `new_game`、`close` なら `close_game_over` を呼び、画面を書き換える。
+- `site/index.html` は、`<main id="app">` の後ろ（`#app` の外）に `<footer class="site-footer"><a href="pyodide-license.txt">ライセンス</a></footer>` を置く（5.4）。`web.py` と `main.js` が書き換えるのは `#app` の中だけなので、リンクは読み込み中も、読み込みに失敗したときも、ゲーム中も残る。
 - `LocalStorageStore`: `read` は `localStorage.getItem("python2048.best")`、`write` は `setItem("python2048.best", text)`。どちらも例外のときは、メモリーに覚えた文字列を使う。
 - `site/main.js`: `#app` に「読み込み中…」を出したまま、`loadPyodide({ indexURL: "./pyodide/" })` を呼ぶ。`python2048/manifest.json` にあるファイルを取得して Pyodide のファイルシステムの `/home/pyodide/python2048/` に書き、`pyodide.pyimport("python2048.web").main()` を呼ぶ。失敗したら「読み込めませんでした。ページを開き直してください。」と出す。
 
@@ -467,7 +470,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 | `python2048.rules.move` | 「Components and Interfaces」の Rules（`move(cells, direction) -> tuple[Cells, int]`）。画面に出す値を計算する関数として、テストから直接呼ぶ（`rules/test-rules.md` の例外） | New | `((-1,) * 16, -1)` | — | 2.1, 2.2, 2.3, 2.4, 4.2 |
 | `python2048.game.Game` | 「Components and Interfaces」の Game（`__init__(rng, store)`、`press`、`new_game`、`close_game_over`、`view` が `View` を返す） | New | どのメソッドも `View(cells=(-1,)*16, score=-1, best=-1, game_over=False, game_over_shown=False)` を返す | `python2048.rules.move` | 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7 |
 | `python2048.screen.render` | `render(view: View) -> str` | New | `"<p>SKELETON python2048</p>"` | — | 1.1, 3.1, 3.3, 3.4, 3.5, 4.1, 4.3, 4.6 |
-| `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3 |
+| `scripts.build_site.build` | 「Components and Interfaces」の BuildSite | New | `out_dir/SKELETON.txt` だけを書き、`[out_dir / "SKELETON.txt"]` を返す | — | 5.1, 5.2, 5.3, 5.4 |
 
 - `web.py` と `site/main.js` は Pyodide とブラウザーの中でしか動かないため、pytest から直接呼び出す対象にしません。実装のときに、Node.js の Pyodide で、`document` と `localStorage` の最小限の代わりを用意して `web.main()` を動かし、最初の描画、矢印キー（`preventDefault` が呼ばれること）、2つのボタン、最高記録の書き込みと読み込みと、`site/main.js` の読み込みの流れを確かめます（tasks.md のタスク 4.1 の完了の条件）。公開した後は、Release の手順でページを開いて確かめます。
 
@@ -496,6 +499,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **4.6** `render`: どの View（進行中、ゲームオーバーの表示中、閉じた後）の出力にも、押せる「新しいゲーム」ボタン（`data-action="new-game"`、`disabled` なし）がある（`test_screen.py`）。
 - **4.7** `Game.new_game`: 進行中とゲームオーバーの後の両方で、盤面が新しい2枚になり、スコア 0、`best` は変わらない（`test_game.py`）。
 - **5.1, 5.2, 5.3** `build`: 出力に `index.html`、`main.js`、`style.css`、`pyodide-license.txt`、`licenses/` の 5 つのファイル、`python2048/` の Python のファイルと `manifest.json`、`pyodide/` のファイルがそろう。Pyodide のファイルが足りないと `FileNotFoundError`（`test_build_site.py`、1つは mark `boundary`）。公開と URL での動作は Release の手順。
+- **5.4** `build`: 組み立てた `index.html` で、`<main id="app">` の終わりより後ろに、`href="pyodide-license.txt"` で文字が「ライセンス」のリンクがあり、そのリンク先のファイルが出力にある（`test_build_site.py`）。画面の一番下に小さく出ることは Release の手順で確かめる。
 
 ### Lean comparison tests
 - `test_lean_compare.py`（mark `boundary`）: 使った種を出力したうえで、種を変えた 100 回のゲームで、ゲームオーバーまでの各 `press` の結果を、モデルの結果と照らし合わせる。キーは種を固定した乱数で選ぶ。
