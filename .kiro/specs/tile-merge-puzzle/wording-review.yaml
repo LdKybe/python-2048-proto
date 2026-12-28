@@ -10,3 +10,4 @@ qa/Q-07.yaml: { hash: 1a51dfb83655cc94af909c6a75c409921552a288, reviews: 2, by: 
 design.md: { hash: 818c3f7afc55f1fe86a5aa78643ef53e8c868009, reviews: 2, by: reader }
 research.md: { hash: 544f56f6597da1025c1460167ccab15b9088983d, reviews: 2, by: reader }
 tasks.md: { hash: b12e092015ce14d6041d8815490ff8cc05baeb73, reviews: 2, by: reader }
+qa/Q-08.yaml: { hash: 20746ba72e0ed5a01af82431a0413971ad2710e7, reviews: 2, by: reader }
