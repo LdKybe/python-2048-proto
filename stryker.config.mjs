@@ -10,5 +10,5 @@ export default {
   reporters: ["clear-text", "html", "json"],
   htmlReporter: { fileName: "reports/mutation/mutation.html" },
   jsonReporter: { fileName: "reports/mutation/mutation.json" },
-  ignorePatterns: [".kiro", "lean", "_site", "_site_test", "playwright-report"],
+  ignorePatterns: [".sdd", "lean", "_site", "_site_test", "playwright-report"],
 };

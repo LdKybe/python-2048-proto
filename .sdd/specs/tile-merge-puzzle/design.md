@@ -115,7 +115,7 @@ graph TB
 - **Decision**: `site/main.js` は、Playwright（`@playwright/test` 1.66.1）で本物のブラウザー（Chromium）に組み立てたサイトを開いて確かめ、変異テストは StrykerJS（`@stryker-mutator/core` 10.3.0）の command runner でそのテストを動かして測る（Q-09）。どちらも開発のときだけの依存関係として `package.json` の `devDependencies` に版を固定して書き、`package-lock.json` を入れる。
   - **Why**: `main.js` はブラウザーのモジュールで、Pyodide を `import` し、`pyodide.asm.wasm` の取得をブラウザーの `fetch` で行う。Node.js では Pyodide が wasm をファイルから読むため、`fetch` を包む部分を通らない。StrykerJS には Playwright 用の test runner がないが、command runner は、選んだ変異の番号を環境変数 `__STRYKER_ACTIVE_MUTANT__` でテストのコマンドに渡す。テストは、ページを開く前に `globalThis.__stryker__ = { activeMutant }` をページに入れ（`page.addInitScript`）、ブラウザーの中の変異を有効にする。この組み合わせで `site/main.js` の 49 個の変異が測れることを、作業用のフォルダーで確かめた（4つのテストで、途中の 24 個までに 14 個が気づかれ、3 個が時間切れ、7 個が残った。テストは1つ約 0.2–2.5 秒。テストの時間の上限を 90 秒にしたときの見込みで、全体は約 20 分）。
   - **Not chosen**: Node.js で `document` と `fetch` の代わりを置いて動かす（`fetch` を包む部分の本当の動きを確かめられない）。StrykerJS の jest、mocha、vitest の runner（ブラウザーで動かせない）。Playwright のカバレッジの集計（変換の道具がもう1つ要る）。
-- **Decision**: Lean の確認のスクリプト `scripts/lean_check.py` そのものは、テストで確かめない（Q-10）。スクリプトは変えずに使い続け、本物の `lean/` に対して動かして終了コード 0 になることを、これまでどおり検証に含める。`.kiro/settings/quality.yaml` で、このファイルだけを変異テストとカバレッジの対象から外す（「Testing Strategy」の「Quality settings」）。
+- **Decision**: Lean の確認のスクリプト `scripts/lean_check.py` そのものは、テストで確かめない（Q-10）。スクリプトは変えずに使い続け、本物の `lean/` に対して動かして終了コード 0 になることを、これまでどおり検証に含める。`.sdd/settings/quality.yaml` で、このファイルだけを変異テストとカバレッジの対象から外す（「Testing Strategy」の「Quality settings」）。
   - **Why**: ユーザーの決定（「こっちでは、そのスクリプト自身は検証しなくていいよもう。」）。
 - **Decision**: ページを読み込んでいる間は「読み込み中…」と表示し、読み込みに失敗したら「読み込めませんでした。ページを開き直してください。」と表示する。
   - **Why**: Pyodide の読み込み（約 13 MB）の間、画面が空のままにならないようにする。
@@ -132,7 +132,7 @@ package.json                    # 新規: 開発のときだけの依存関係�
 package-lock.json               # 新規: npm install で作る
 playwright.config.mjs           # 新規: testDir tests/browser、globalSetup、1つのテストの時間の上限 15 秒、環境変数 CHROME_PATH があればそのブラウザーを使う
 stryker.config.mjs              # 新規: mutate site/main.js、testRunner command（npx playwright test）、coverageAnalysis off、レポートは reports/mutation/
-.kiro/settings/quality.yaml     # 新規: 「Testing Strategy」の「Quality settings」の内容
+.sdd/settings/quality.yaml     # 新規: 「Testing Strategy」の「Quality settings」の内容
 src/python2048/
 ├── __init__.py                 # 新規: 空
 ├── rules.py                    # 新規: Direction、move、is_game_over、empty_cells（純粋関数）
@@ -548,7 +548,7 @@ def build(out_dir: Path, pyodide_dir: Path) -> list[Path]:
 - **1.2, 2.1, 3.5, 4.3–4.7** `web.main`（`test_web.py`、種を固定した `rng`）: 呼んだ直後に `#app` にゲーム名と2枚のタイルが入る。矢印キーで盤面が書き換わり `preventDefault` が1回呼ばれる。矢印以外のキーと、Alt、Ctrl、Meta のそれぞれを押したままの矢印キーでは、`#app` が変わらず `preventDefault` も呼ばれない。`data-action` が `new-game` と `close` の要素の `click` がゲームに渡り（ゲームオーバーまで進めて「閉じる」を押すと表示が消える）、`data-action` のない要素の `click` では何も変わらない。`localStorage` の `python2048.best` に `"1200"` があると最高記録 1200 で始まり、`null` にあたる値や読めない値では 0。スコアが最高記録を超えると `setItem("python2048.best", <スコア>)` が呼ばれる。`getItem` と `setItem` が例外を投げるときと、`js` に `localStorage` がないときも、ゲームが始まり、矢印キーを受け付け、例外は外に出ない。
 
 ### Quality settings
-`.kiro/settings/quality.yaml` は、次の内容にする（タスク 4.8 で作る）。範囲、しきい値、上限、規則は、プラグインの既定のままにする。`targets` を書くのは、`site/main.js` の変異テストに StrykerJS を使うことと、`scripts/lean_check.py` を外すこと（Q-10）を決めるためだけ。
+`.sdd/settings/quality.yaml` は、次の内容にする（タスク 4.8 で作る）。範囲、しきい値、上限、規則は、プラグインの既定のままにする。`targets` を書くのは、`site/main.js` の変異テストに StrykerJS を使うことと、`scripts/lean_check.py` を外すこと（Q-10）を決めるためだけ。
 
 ```yaml
 version: 1

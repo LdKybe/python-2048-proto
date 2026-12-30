@@ -2,7 +2,7 @@
 
 ## Summary
 - **Feature**: `tile-merge-puzzle`
-- **Discovery Scope**: New Feature。リポジトリは新規で、既存のコード、ステアリング、現在の要件（`.kiro/baseline/`）はありません。
+- **Discovery Scope**: New Feature。リポジトリは新規で、既存のコード、ステアリング、現在の要件（`.sdd/baseline/`）はありません。
 - **Key Findings**:
   - GitHub Pages は静的なファイルだけを配信します。Python は、遊ぶ人のブラウザーの中で動かす必要があります。
   - Pyodide（CPython を WebAssembly にしたもの、MPL-2.0）の最新の安定版は 314.0.8（2026-11-13、Python 3.14）です。npm のパッケージから必要なファイル（約 13.4 MB）を取り出して、ゲームと一緒に配信できます。

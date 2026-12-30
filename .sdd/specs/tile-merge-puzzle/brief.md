@@ -98,4 +98,4 @@ GitHub Pagesは静的なファイルだけを配信するため、Pythonのプ�
 - **Reason**: 盤面と移動の方向から次の盤面とスコアを決めるルールを追加します。ルールの定義をそのまま言い換えたものではなく、ルールが満たすべき性質（たとえば「移動と合体の前後で、タイルの数字の合計は変わらない」）を、確かめる条件として書けます。
 
 ## QA
-- Interview record: `.kiro/specs/tile-merge-puzzle/qa/`
+- Interview record: `.sdd/specs/tile-merge-puzzle/qa/`
