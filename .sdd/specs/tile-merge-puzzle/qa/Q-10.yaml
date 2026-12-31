@@ -28,6 +28,6 @@ answer:
   selected: [A]
   text: 'こっちでは、そのスクリプト自身は検証しなくていいよもう。'
 conclusion: '証明の確認に使うスクリプト自身のテストは用意せず、検証の点検の対象から外します。'         # when settled: the decision, in one sentence that stands alone (the line of index.md)
-affects: 'design: Testing Strategy, tasks 5.2, .kiro/settings/quality.yaml'            # what the decision changed: 'requirements 2.1', 'design: Data model'
+affects: 'design: Testing Strategy, tasks 5.2, .sdd/settings/quality.yaml'            # what the decision changed: 'requirements 2.1', 'design: Data model'
 changed_by: ''         # the number of a later question that replaced this decision
 history: []

@@ -169,10 +169,10 @@
   - 確かめる内容は、設計の「Tests of the browser connection and the Lean check」の `site/main.js` の項目。テストは、ページを開く前に、環境変数 `__STRYKER_ACTIVE_MUTANT__` の値を `globalThis.__stryker__.activeMutant` としてページに入れる
   - 公開のワークフローに、設計の「Workflow」のとおりにブラウザーのテストを加える。変異テストは加えない
   - README に、ブラウザーのテストと変異テストの動かし方（`npm ci`、`npx playwright install chromium` か環境変数 `CHROME_PATH`、`PYODIDE_DIR`、`npm run test:browser`、`npm run test:mutation` とレポートの場所）を書く
-  - 設計の「Quality settings」の内容のとおりに `.kiro/settings/quality.yaml` を作る
+  - 設計の「Quality settings」の内容のとおりに `.sdd/settings/quality.yaml` を作る
   - `main.js` はすでに動くので、テストは最初から通る。そのため、コードを少しずつ書き換えた変異で、テストが失敗することを確かめる
   - 完了の条件: `npm run test:browser` のすべてのテストが通り、pytest のすべてのテストが通る。`npm run test:mutation` で、`site/main.js` の振る舞いを変える変異がすべて、テストの失敗か時間切れで気づかれる。気づかれずに残る変異は、それぞれ等価である理由を1文で報告に書く。組み立てたサイトに、ブラウザーのテストと変異テストの道具のファイルがない
-  - _Boundary: Web (site/main.js のテストだけ), tests/browser/, package.json, package-lock.json, playwright.config.mjs, stryker.config.mjs, .gitignore, Workflow, README.md, .kiro/settings/quality.yaml_
+  - _Boundary: Web (site/main.js のテストだけ), tests/browser/, package.json, package-lock.json, playwright.config.mjs, stryker.config.mjs, .gitignore, Workflow, README.md, .sdd/settings/quality.yaml_
   - _Interfaces: site/main.js_
   - _Requirements: 1.2, 5.2_
 
