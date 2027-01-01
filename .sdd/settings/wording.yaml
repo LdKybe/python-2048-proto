@@ -1,64 +1,204 @@
-# The wording review of documents and questions (rules/wording-review.md).
+# The documents and the vocabulary checks of rules/writing.md.
 version: 1
 
 review:
   max_reviews: 2
   documents: [brief.md, requirements.md, design.md, tasks.md, research.md]
 
-words:
-  - word: 達成の表示
-    instead: 達成したことを知らせる表示
-    why: 名詞のつなぎ方が不自然で、何を表示するのかがはっきりしない
-    allow: []
-  - word: 公開に変更
-    instead: 公開範囲を「公開」に変更
-    why: 省略しすぎていて、リポジトリの公開範囲の設定のことだと伝わりにくい
-    allow: []
-  - word: 広く知られている、
-    instead: 有名な（読点を置かずに名詞の直前に付ける）
-    why: 読点の前で文が終わったように読める
-    allow: []
-  - word: 上の行から、左から順
-    instead: 上の行から順に、同じ行の中では左から順
-    why: 「から」が2つ並び、行の順と列の順の関係が分からない
-    allow: []
-  - word: 約束
-    instead: 取り決め（インターフェース）
-    why: 英語の contract の直訳で、人との約束のように読める
-    allow: []
-  - word: 届く
-    instead: （その場合が）含まれる／起きる
-    why: テストの網羅を表す reach の直訳で、意味が通じにくい
-    allow: []
-  - word: 薄い
-    instead: 少ない
-    why: thin layer の直訳。日本語では「部分が薄い」と言わない
-    allow: []
-  - word: 偽物
-    instead: テスト用の代わりの部品
-    why: fake の直訳で、まがい物の意味に読める
-    allow: []
-  - word: 同じ強さ
-    instead: 受け入れ条件と同じ内容を述べている
-    why: 論理的な強さの意味が説明なしでは伝わらない
-    allow: []
-  - word: 入口
-    instead: テストから呼び出す関数とクラス
-    why: テストが直接呼ぶ関数という意味が、説明なしでは伝わらない
-    allow: []
-  - word: の後ろの
-    instead: から呼ばれる中身
-    why: behind the interface の直訳で、どこまでを修飾するか分からない
-    allow: []
-  - word: 関数の形
-    instead: 関数の引数や戻り値
-    why: 引数と戻り値のことか、書き方のことか分からない
-    allow: []
-  - word: 機械
-    instead: 環境
-    why: machine の直訳で、日本語では機械装置のように読める
-    allow: []
-  - word: 番号だけのタスクの参照（例「3.2 と 4.1 が」）
-    instead: タスク 3.2 と 4.1 で
-    why: 要件の番号と区別できず、番号を主語にするのも不自然
-    allow: []
+checks:
+- pattern: 'つな[ぐいがげ]'
+  message: '「接続」「連携」「関連」'
+- pattern: '確かめ'
+  message: '「確認」'
+- pattern: '(?<![付継不満補発])足(?:す|し[たてま]|せ[るば]|さ[なれ])'
+  message: '「追加」'
+- pattern: '(?<![ぁ-ん])直(?:す|し[たてま]|せ[るば]|さ[なれ])'
+  message: '「修正」'
+- pattern: '(?<!取り)(?<!打ち)(?<![解抹])消(?:す|し[たてま]|せ[るば]|さ[なれ])'
+  message: '「削除」「非表示」'
+- pattern: 'なぞ[るっり]'
+  message: '「スワイプ」「ドラッグ」'
+- pattern: '(?:遊ぶ|使う|見る|読む|作る|書く|頼んだ|頼む|答える)人'
+  message: '役割の名称(プレイヤー、ユーザー、閲覧者、開発者、依頼者、回答者)'
+- pattern: '持ち主'
+  message: '「所有者」「オーナー」'
+- pattern: '決まり(?![ましそ次])|決めごと|決め事'
+  message: '「ルール」「規則」「決定事項」'
+- pattern: '中身'
+  message: '「内容」'
+- pattern: '見た目'
+  message: '「デザイン」「外観」「表示」'
+- pattern: '失うもの'
+  message: '「デメリット」'
+- pattern: '得られるもの'
+  message: '「メリット」'
+- pattern: 'やり方|仕方(?!な)'
+  message: '「方法」「手順」'
+- pattern: '走(?:る|っ[てた]|ら[せな]|り)'
+  message: '「実行」「動作」'
+- pattern: '叩[くいき]'
+  message: '「呼び出す」「実行」'
+- pattern: '吐[くいき]'
+  message: '「出力」'
+- pattern: '拾[ういっわ]'
+  message: '「検出」「取得」'
+- pattern: '潰[すしせ]|つぶ[すしせ]'
+  message: '「修正」「解消」'
+- pattern: '効(?:く|い[てた]|か[なせ])'
+  message: '「有効になる」「適用される」'
+- pattern: '壊[れす]'
+  message: '「不具合が発生する」「動作しなくなる」「破損する」'
+- pattern: '立ち上[げが]'
+  message: '「起動」'
+- pattern: '載せ[るてた]|載[るっ]'
+  message: '「記載」「掲載」「追加」'
+- pattern: '見せ[るてた]'
+  message: '「表示」「提示」'
+- pattern: 'そろえ|揃え'
+  message: '「統一」'
+- pattern: '(?<![を除])外(?:す|し[たてま]|せ[るば]|さ[なれ])'
+  message: '「削除」「除外」「解除」'
+- pattern: '回(?:す|し[たてま]|せ[るば])'
+  message: '「実行」'
+- pattern: '握[るっり]'
+  message: '「保持」「管理」'
+- pattern: '食[ういっわ](?!違)'
+  message: '「消費」'
+- pattern: '殺[すしせ]'
+  message: '「終了」「停止」'
+- pattern: '見張[るっり]'
+  message: '「監視」'
+- pattern: '橋渡し'
+  message: '「中継」「連携」'
+- pattern: '肩代わり'
+  message: '「代行」'
+- pattern: '使い回|使いまわ'
+  message: '「再利用」'
+- pattern: '(?<![発再誕])生の|(?<!要)素の'
+  message: '「未加工の」「標準の」'
+- pattern: '裏(?:で|側)'
+  message: '「バックグラウンド」「内部」「サーバー側」'
+- pattern: '(?<![一-龥])手で'
+  message: '「手動で」'
+- pattern: '自前'
+  message: '「独自」「自作」'
+- pattern: '丸ごと|まるごと'
+  message: '「全体」「すべて」'
+- pattern: 'とりあえず|ひとまず'
+  message: '「暫定的に」'
+- pattern: 'ちゃんと|きちんと|しっかり'
+  message: '「正しく」「確実に」、または具体的な条件'
+- pattern: 'うまく'
+  message: '「正しく」「正常に」'
+- pattern: 'たくさん'
+  message: '「多数」「大量」'
+- pattern: 'いろいろ|色々'
+  message: '具体的に列挙する'
+- pattern: '気付[くいかけ]|気づ[くいかけ]'
+  message: 'システムが主語なら「検出」「検知」'
+- pattern: '間違い|まちがい'
+  message: '「誤り」「不具合」「エラー」'
+- pattern: 'おかし[いなく]'
+  message: '「不正な」「異常な」'
+- pattern: 'だめ|ダメ|駄目'
+  message: '「不可」「無効」「失敗」'
+- pattern: 'いらな|要らな'
+  message: '「不要」'
+- pattern: '足り(?:る|ま|な|ず)'
+  message: '「十分」「不足」'
+- pattern: '緩め'
+  message: '「緩和」'
+- pattern: '変え[るてたなれ]'
+  message: '「変更」'
+- pattern: 'やめ[るてたな]'
+  message: '「中止」「廃止」「終了」'
+- pattern: '(?<=[をはがも])(?:な|無)く(?:す|し[たてま]|せ[るば])'
+  message: '「削除」「廃止」'
+- pattern: 'できあが|出来上が|仕上[げが]'
+  message: '「完成」「完了」'
+- pattern: '取り除[くいか]'
+  message: '「削除」「除去」'
+- pattern: '食い違'
+  message: '「不一致」「相違」'
+- pattern: 'かぶ[るっり]|被[るっり]|ぶつか[るっり]'
+  message: '「重複」「競合」「衝突」'
+- pattern: 'はじ[くいか]|弾[くいか]'
+  message: '「拒否」「除外」'
+- pattern: 'ばらばら|バラバラ'
+  message: '「不統一」'
+- pattern: 'ざっくり|ざっと|さくっと|サクッと|がっつり|ガッツリ|しれっと|こっそり|きっちり|すっきり|ふわっと|ぱっと|パッと|ぐっと|どんどん'
+  message: '程度や条件を具体的に書く'
+- pattern: '腹落ち|腑に落ち|勘所|肝(?:は|と|に|で|心)|キモ|地続き|手触り|肌感|背骨|筋[がの](?:良|よ|悪)|解像度[がを]|温度感|交通整理|壁打ち|噛み砕|かみ砕|刺さ[るっり]|炙り出|あぶり出'
+  message: '比喩を使わず、事実を書く'
+- pattern: '道具'
+  message: '「ツール」、または具体的な名称(コマンド、スクリプト、ライブラリ)'
+- pattern: '呼び名'
+  message: '「名称」'
+- pattern: '入れ物'
+  message: '「コンテナ」「格納先」'
+- pattern: '置き場'
+  message: '「保存先」「格納先」「配置先」'
+- pattern: '写し|写[すしせ]'
+  message: '「コピー」「複製」'
+- pattern: '機械(?![学的語翻化])'
+  message: '「PC」「端末」「サーバー」「環境」、または「自動で」'
+- pattern: '偽物|にせもの'
+  message: '「モック」「スタブ」'
+- pattern: '入り?口'
+  message: '「エントリーポイント」、または具体的な画面名や関数名'
+- pattern: 'することができ'
+  message: '「〜できる」'
+- pattern: 'を可能に(?:する|し)'
+  message: '「〜できるようにする」'
+- pattern: 'を確実に(?:する|し)'
+  message: '「必ず〜する」'
+- pattern: '私たち|我々|あなた|彼ら'
+  message: '人称代名詞を使わず、役割の名称を書く'
+- pattern: 'それら|これら'
+  message: '指している名詞を書く'
+- pattern: 'いくつかの'
+  message: '数を書く、または「複数の」「一部の」'
+- pattern: 'シームレス|包括的|堅牢|強力な|洗練され|直感的|革新的|画期的'
+  message: '何ができるかを具体的に書く'
+- pattern: '出来(?:る|ます|ない|た|て)|下さい|(?<![一合])致し|頂[くきけい]'
+  message: 'ひらがなで書く(できる、ください、いたし、いただく)'
+- pattern: '(?<=[るたいなの])(?:物|事)(?=[、。はがをにもで])'
+  message: '形式名詞はひらがな(もの、こと)'
+- pattern: '入り切り'
+  message: '「有効・無効」'
+- pattern: '段を分け|重い段'
+  message: '「変更の規模」'
+- pattern: '囲い'
+  message: '「サンドボックス」'
+- pattern: '名札'
+  message: '「タグ」'
+- pattern: '倉庫'
+  message: '「レジストリ」'
+- pattern: '作業を集める所'
+  message: '「統合ブランチ」'
+- pattern: '(?<![一-龥])印(?![一-龥])'
+  message: '具体的な名称(除外コメント、チェックマーク、タグ)'
+- pattern: '達成の表示'
+  message: '「達成したことを知らせる表示」'
+- pattern: '公開に変更'
+  message: '「公開範囲を「公開」に変更」'
+- pattern: '広く知られている、'
+  message: '「有名な」(読点を置かずに名詞の直前に付ける)'
+- pattern: '上の行から、左から順'
+  message: '「上の行から順に、同じ行の中では左から順」'
+- pattern: '約束'
+  message: '「取り決め(インターフェース)」'
+- pattern: '届く'
+  message: '「(その場合が)含まれる」「起きる」'
+- pattern: '薄い'
+  message: '「少ない」'
+- pattern: '同じ強さ'
+  message: '「受け入れ条件と同じ内容を述べている」'
+- pattern: '入口'
+  message: '「テストから呼び出す関数とクラス」'
+- pattern: 'の後ろの'
+  message: '「から呼ばれる内容」'
+- pattern: '関数の形'
+  message: '「関数の引数や戻り値」'
+- pattern: '\d+\.\d+ と \d+\.\d+ が'
+  message: '「タスク 3.2 と 4.1 で」のように「タスク」を付ける'
